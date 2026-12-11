@@ -1,0 +1,74 @@
+import { useEffect } from 'react';
+import { BilingualText, RuOnly } from './BilingualText';
+
+interface ResetModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}
+
+export function ResetModal({ isOpen, onClose, onConfirm }: ResetModalProps) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reset-modal-title"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-3 text-rose-600">
+          <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center font-bold text-lg shrink-0">
+            !
+          </div>
+          <h3 id="reset-modal-title" className="font-bold text-lg text-slate-900">
+            <BilingualText
+              de="Fortschritt zurücksetzen?"
+              ru="Сбросить прогресс?"
+              separator=" "
+            />
+          </h3>
+        </div>
+
+        <p className="text-sm text-slate-600">
+          Alle gelösten Aufgaben auf den 9 Seiten und die gespeicherten Fehler werden gelöscht.
+          <RuOnly className="block mt-1">
+            Все выполненные задания по 9 страницам и список вопросов в разделе «Работа над ошибками»
+            будут очищены.
+          </RuOnly>
+        </p>
+
+        <div className="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer"
+          >
+            <BilingualText de="Abbrechen" ru="Отмена" />
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition cursor-pointer"
+          >
+            <BilingualText de="Zurücksetzen" ru="Да, сбросить" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
