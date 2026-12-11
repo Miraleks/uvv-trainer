@@ -1,25 +1,22 @@
 import { useState } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
-import { PAGES_META } from '../../../data/pagesMeta';
+import { useWorkbookContext } from '../../../context/WorkbookContext';
+import { PAGES_META } from '../pagesMeta';
 import {
   P3_GEFAHRGUT_A_OPTIONS,
   P3_GEFAHRGUT_B_OPTIONS,
   P3_GEFAHRGUT_C_OPTIONS,
   P3_JA_NEIN,
-} from '../../../data/workbookQuestions';
-import { BilingualText, formatPlaceholder, RuOnly } from '../../common/BilingualText';
-import { FeedbackBanner, type FeedbackState } from '../../common/FeedbackBanner';
-import { JaNeinSection } from '../../common/JaNeinSection';
-import { TaskCard } from '../../common/TaskCard';
-import { PageBanner, type WorkbookPageProps } from './PageBanner';
+} from '../workbookQuestions';
+import { BilingualText, formatPlaceholder, RuOnly } from '../../../components/common/BilingualText';
+import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
+import { JaNeinSection } from '../../../components/common/JaNeinSection';
+import { TaskCard } from '../../../components/common/TaskCard';
+import { PageBanner } from '../../../components/common/PageBanner';
 
-export function Page3({
-  solvedTasks,
-  onTaskSolved,
-  onRecordMistake,
-  onClearMistake,
-  onShowToast,
-}: WorkbookPageProps) {
+export function Page3() {
+  const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
+    useWorkbookContext();
   const { isBilingual } = useLanguage();
   const [ansA, setAnsA] = useState('');
   const [ansB, setAnsB] = useState('');

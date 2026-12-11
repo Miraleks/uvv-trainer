@@ -1,25 +1,22 @@
 import { useState } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
-import { PAGES_META } from '../../../data/pagesMeta';
+import { useWorkbookContext } from '../../../context/WorkbookContext';
+import { PAGES_META } from '../pagesMeta';
 import {
   P1_GAP_FILLS,
   P1_JA_NEIN,
   P1_LOCAL_INSTRUCTION_TASK,
-} from '../../../data/workbookQuestions';
-import { BilingualText, formatPlaceholder, RuOnly } from '../../common/BilingualText';
-import { FeedbackBanner, type FeedbackState } from '../../common/FeedbackBanner';
-import { JaNeinSection } from '../../common/JaNeinSection';
-import { MultiSelectTask } from '../../common/MultiSelectTask';
-import { TaskCard } from '../../common/TaskCard';
-import { PageBanner, type WorkbookPageProps } from './PageBanner';
+} from '../workbookQuestions';
+import { BilingualText, formatPlaceholder, RuOnly } from '../../../components/common/BilingualText';
+import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
+import { JaNeinSection } from '../../../components/common/JaNeinSection';
+import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
+import { TaskCard } from '../../../components/common/TaskCard';
+import { PageBanner } from '../../../components/common/PageBanner';
 
-export function Page1({
-  solvedTasks,
-  onTaskSolved,
-  onRecordMistake,
-  onClearMistake,
-  onShowToast,
-}: WorkbookPageProps) {
+export function Page1() {
+  const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
+    useWorkbookContext();
   const { isBilingual } = useLanguage();
   const [gaps, setGaps] = useState({ gap1: '', gap2: '', gap3: '', gap4: '' });
   const [gapFeedback, setGapFeedback] = useState<FeedbackState | null>(null);

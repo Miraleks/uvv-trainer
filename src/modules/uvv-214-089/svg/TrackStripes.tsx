@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { TrackStripeType } from '../../types/trainer';
+import type { TrackStripeType } from '../../../types/trainer';
 
 interface TrackStripeProps {
   type: TrackStripeType;

@@ -1,4 +1,4 @@
-import type { FlashcardItem } from '../types/trainer';
+import type { FlashcardItem } from '../../types/trainer';
 
 export const FLASHCARDS_DATA: FlashcardItem[] = [
   {
@@ -28,8 +28,9 @@ export const FLASHCARDS_DATA: FlashcardItem[] = [
     badgeRu: 'Дистанции и цифры',
     frontDe: 'Aufrechtes Hindurchgehen zwischen zwei stehenden Fahrzeugen',
     frontRu: 'Проход в полный рост между двумя стоящими вагонами',
-    backDe: 'Mindestens 5,0 m Abstand',
-    backRu: 'Только при зазоре ≥ 5,0 м. При < 5,0 м — подныривать под буферами, держась за Kupplergriff.',
+    backDe: 'Mindestens 5,0 m Abstand (Durchschwingen/Unterkriechen verboten!)',
+    backRu:
+      'Только при зазоре ≥ 5,0 м (DGUV 214-089, 5.3). Проскакивать под буферами, пролезать под вагонами и перелезать через сцепки запрещено; при обходе состава соблюдать дистанцию ≥ 2,0 м.',
   },
   {
     id: 'fc_4',

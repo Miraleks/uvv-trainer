@@ -1,36 +1,64 @@
-import { useState } from 'react';
-import { FLASHCARDS_DATA } from '../../data/flashcards';
-import type { FlashcardCategory, FlashcardItem } from '../../types/trainer';
+import { useMemo, useState } from 'react';
+import type { Flashcard } from '../../types/trainer';
 import { BilingualText, RuOnly } from '../common/BilingualText';
 
 interface FlashcardsViewProps {
+  moduleCode: string;
+  flashcards: Flashcard[];
   onShowToast: (de: string, ru?: string, icon?: string) => void;
 }
 
 interface CategoryFilterOption {
-  cat: FlashcardCategory;
+  cat: string;
   de: string;
   ru: string;
 }
 
-const CATEGORY_FILTERS: CategoryFilterOption[] = [
-  { cat: 'all', de: `Alle (${FLASHCARDS_DATA.length})`, ru: `Все (${FLASHCARDS_DATA.length})` },
-  { cat: 'distances', de: 'Abstände & Zahlen', ru: 'Дистанции и цифры' },
-  { cat: 'coupling', de: 'Kuppeln', ru: 'Сцепка и расцепка' },
-  { cat: 'rules', de: 'Begriffe & ArbZG', ru: 'Термины и ArbZG' },
-];
-
-export function FlashcardsView({ onShowToast }: FlashcardsViewProps) {
-  const [category, setCategory] = useState<FlashcardCategory>('all');
-  const [cards, setCards] = useState<FlashcardItem[]>(() => [...FLASHCARDS_DATA]);
+export function FlashcardsView({ moduleCode, flashcards, onShowToast }: FlashcardsViewProps) {
+  const [category, setCategory] = useState<string>('all');
+  const [cards, setCards] = useState<Flashcard[]>(() => [...flashcards]);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
 
-  const activeCard = cards[index] ?? FLASHCARDS_DATA[0];
+  // Dynamically derive category filters from the active module's flashcards
+  const categoryFilters = useMemo<CategoryFilterOption[]>(() => {
+    const seen = new Map<string, CategoryFilterOption>();
+    for (const card of flashcards) {
+      if (!seen.has(card.cat)) {
+        seen.set(card.cat, { cat: card.cat, de: card.badgeDe, ru: card.badgeRu });
+      }
+    }
+    return [
+      {
+        cat: 'all',
+        de: `Alle (${flashcards.length})`,
+        ru: `Все (${flashcards.length})`,
+      },
+      ...Array.from(seen.values()),
+    ];
+  }, [flashcards]);
 
-  const handleFilterCategory = (cat: FlashcardCategory) => {
+  if (flashcards.length === 0) {
+    return (
+      <section className="max-w-3xl mx-auto">
+        <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 text-center space-y-3">
+          <div className="text-3xl">🗂️</div>
+          <h2 className="text-lg font-extrabold text-slate-900">
+            <BilingualText
+              de="Noch keine Lernkarten verfügbar"
+              ru="Карточки для этого модуля пока не добавлены"
+            />
+          </h2>
+        </div>
+      </section>
+    );
+  }
+
+  const activeCard = cards[index] ?? flashcards[0];
+
+  const handleFilterCategory = (cat: string) => {
     const nextCards =
-      cat === 'all' ? [...FLASHCARDS_DATA] : FLASHCARDS_DATA.filter((card) => card.cat === cat);
+      cat === 'all' ? [...flashcards] : flashcards.filter((card) => card.cat === cat);
     setCategory(cat);
     setCards(nextCards);
     setIndex(0);
@@ -65,14 +93,20 @@ export function FlashcardsView({ onShowToast }: FlashcardsViewProps) {
     <section className="max-w-3xl mx-auto space-y-4">
       <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">Zahlen, Abstände & Fachbegriffe</h2>
+          <h2 className="text-lg font-bold text-slate-900">
+            <BilingualText
+              de="Zahlen, Abstände & Fachbegriffe"
+              ru="Числа, дистанции и термины"
+              separator=" — "
+            />
+          </h2>
           <RuOnly as="p" className="text-xs sm:text-sm text-slate-500">
             Нажмите на карточку, чтобы перевернуть и проверить себя
           </RuOnly>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          {CATEGORY_FILTERS.map((item) => {
+          {categoryFilters.map((item) => {
             const isActive = category === item.cat;
             return (
               <button
@@ -142,7 +176,7 @@ export function FlashcardsView({ onShowToast }: FlashcardsViewProps) {
           <div className="backface-hidden rotate-y-180 absolute inset-0 bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-md border-2 border-amber-400 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-400 text-slate-950">
-                <BilingualText de="Antwort / DGUV 214-089" ru="Ответ" separator=" — " />
+                <BilingualText de={`Antwort / ${moduleCode}`} ru="Ответ" separator=" — " />
               </span>
               <span className="text-xs font-bold text-slate-400">
                 {index + 1} / {cards.length}

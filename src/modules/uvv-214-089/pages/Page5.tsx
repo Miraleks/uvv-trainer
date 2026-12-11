@@ -1,31 +1,28 @@
 import { useState } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
-import { PAGES_META } from '../../../data/pagesMeta';
+import { useWorkbookContext } from '../../../context/WorkbookContext';
+import { PAGES_META } from '../pagesMeta';
 import {
   P5_BACKPACK_TASK,
   P5_DIST_BETWEEN_OPTIONS,
   P5_DIST_SIDE_OPTIONS,
   P5_JA_NEIN,
-} from '../../../data/workbookQuestions';
+} from '../workbookQuestions';
 import {
   BilingualText,
   formatOptionLabel,
   formatPlaceholder,
   RuOnly,
-} from '../../common/BilingualText';
-import { FeedbackBanner, type FeedbackState } from '../../common/FeedbackBanner';
-import { JaNeinSection } from '../../common/JaNeinSection';
-import { MultiSelectTask } from '../../common/MultiSelectTask';
-import { TaskCard } from '../../common/TaskCard';
-import { PageBanner, type WorkbookPageProps } from './PageBanner';
+} from '../../../components/common/BilingualText';
+import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
+import { JaNeinSection } from '../../../components/common/JaNeinSection';
+import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
+import { TaskCard } from '../../../components/common/TaskCard';
+import { PageBanner } from '../../../components/common/PageBanner';
 
-export function Page5({
-  solvedTasks,
-  onTaskSolved,
-  onRecordMistake,
-  onClearMistake,
-  onShowToast,
-}: WorkbookPageProps) {
+export function Page5() {
+  const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
+    useWorkbookContext();
   const { isBilingual } = useLanguage();
   const [distSide, setDistSide] = useState('');
   const [distBetween, setDistBetween] = useState('');
@@ -35,8 +32,8 @@ export function Page5({
     if (distSide === '2m' && distBetween === '5m') {
       setDistFeedback({
         status: 'success',
-        de: 'Richtig! Neben stehenden Fahrzeugen mindestens 2,0 m; zwischen zwei stehenden Fahrzeugen aufrecht ab 5,0 m.',
-        ru: 'Точно! При переходе пути рядом со стоящим ПС — минимум 2,0 м. Между двумя стоящими единицами в полный рост — минимум 5,0 м.',
+        de: 'Richtig! Nach DGUV Information 214-089 (5.3): Neben stehenden Fahrzeugen mindestens 2,0 m Abstand; zwischen zwei stehenden Fahrzeugen nur aufrecht ab mindestens 5,0 m Abstand hindurchgehen.',
+        ru: 'Точно! По DGUV Information 214-089 (5.3): при переходе пути рядом со стоящим ПС — минимум 2,0 м; между двумя стоящими вагонами проходить в полный рост допускается только при зазоре не менее 5,0 м.',
       });
       onTaskSolved('p5_t2');
       onClearMistake('p5_t2');
@@ -44,8 +41,8 @@ export function Page5({
     } else {
       setDistFeedback({
         status: 'error',
-        de: 'DGUV 5.3 beachten: Neben stehenden Fahrzeugen mind. 2,0 m; aufrecht hindurchgehen erst ab mind. 5,0 m.',
-        ru: 'Запомните ключевые цифры DGUV 5.3: рядом со стоящим ПС — минимум 2,0 м; между двумя стоящими вагонами в полный рост — минимум 5,0 м.',
+        de: 'DGUV Information 214-089 (5.3) beachten: Neben stehenden Fahrzeugen mind. 2,0 m; zwischen Fahrzeugen nur aufrecht ab mind. 5,0 m hindurchgehen (Unterkriechen/Durchschwingen unter Puffern verboten!).',
+        ru: 'Запомните ключевые нормы DGUV Information 214-089 (5.3): рядом со стоящим ПС — минимум 2,0 м; между двумя стоящими вагонами в полный рост — минимум 5,0 м (пролезать под вагонами и проскакивать под буферами запрещено!).',
         isBetriebsgefahr: true,
       });
       onRecordMistake({

@@ -1,29 +1,26 @@
 import { useState } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
-import { PAGES_META } from '../../../data/pagesMeta';
+import { useWorkbookContext } from '../../../context/WorkbookContext';
+import { PAGES_META } from '../pagesMeta';
 import {
   P4_COLOR_OPTIONS,
   P4_PICTO_ITEMS,
   P4_PICTO_OPTIONS,
   P4_SAFETY_COLORS,
-} from '../../../data/workbookQuestions';
+} from '../workbookQuestions';
 import {
   BilingualText,
   formatOptionLabel,
   formatPlaceholder,
-} from '../../common/BilingualText';
-import { FeedbackBanner, type FeedbackState } from '../../common/FeedbackBanner';
-import { TaskCard } from '../../common/TaskCard';
-import { PictoIcon } from '../../svg/PictoIcons';
-import { PageBanner, type WorkbookPageProps } from './PageBanner';
+} from '../../../components/common/BilingualText';
+import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
+import { TaskCard } from '../../../components/common/TaskCard';
+import { PictoIcon } from '../svg/PictoIcons';
+import { PageBanner } from '../../../components/common/PageBanner';
 
-export function Page4({
-  solvedTasks,
-  onTaskSolved,
-  onRecordMistake,
-  onClearMistake,
-  onShowToast,
-}: WorkbookPageProps) {
+export function Page4() {
+  const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
+    useWorkbookContext();
   const { isBilingual } = useLanguage();
 
   // Task 4.1: Pictograms

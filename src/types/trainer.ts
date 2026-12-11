@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
+
 export type LanguageMode = 'de' | 'bilingual';
 
 export type TrainerViewMode = 'workbook' | 'blitz' | 'cards' | 'mistakes';
 
-export type FlashcardCategory = 'all' | 'distances' | 'coupling' | 'rules';
+export type ModuleStatus = 'active' | 'coming_soon';
 
 export type JaNeinAnswer = 'ja' | 'nein';
 
@@ -134,9 +136,9 @@ export interface BlitzQuestion {
   expRu: string;
 }
 
-export interface FlashcardItem {
+export interface Flashcard {
   id: string;
-  cat: Exclude<FlashcardCategory, 'all'>;
+  cat: string;
   badgeDe: string;
   badgeRu: string;
   frontDe: string;
@@ -144,6 +146,8 @@ export interface FlashcardItem {
   backDe: string;
   backRu: string;
 }
+
+export type FlashcardItem = Flashcard;
 
 export interface MistakeRecord {
   id: string;
@@ -159,15 +163,37 @@ export interface MistakeRecord {
   isBetriebsgefahr: boolean;
 }
 
-export interface PersistedTrainerState {
-  langMode: LanguageMode;
+export interface TrainingModule {
+  id: string;
+  code: string;
+  titleDe: string;
+  titleRu: string;
+  descriptionDe: string;
+  descriptionRu: string;
+  icon: string;
+  status?: ModuleStatus;
+  pagesMeta: PageMeta[];
+  blitzQuestions: BlitzQuestion[];
+  flashcards: Flashcard[];
+  renderWorkbookPage: (pageNum: number) => ReactNode;
+}
+
+export interface ModuleProgressState {
   selectedPage: number;
   solvedTasks: Record<string, boolean>;
   mistakes: Record<string, MistakeRecord>;
 }
 
-export interface AppState extends PersistedTrainerState {
-  currentMode: TrainerViewMode;
+export interface PersistedPortalState {
+  langMode: LanguageMode;
+  modules: Record<string, ModuleProgressState>;
+}
+
+export interface ModuleProgressSummary {
+  done: number;
+  total: number;
+  pct: number;
+  mistakesCount: number;
 }
 
 export interface ToastMessage {

@@ -1,4 +1,4 @@
-import type { BlitzQuestion } from '../types/trainer';
+import type { BlitzQuestion } from '../../types/trainer';
 
 export const BLITZ_QUESTIONS: BlitzQuestion[] = [
   {
@@ -118,8 +118,10 @@ export const BLITZ_QUESTIONS: BlitzQuestion[] = [
       { de: 'Mindestens 0,5 m', ru: 'Минимум 0,5 м', correct: false },
     ],
     isBetriebsgefahr: true,
-    expDe: 'Beim Überqueren neben stehenden Fahrzeugen gilt ein Mindestabstand von 2,0 m (DGUV 5.3).',
-    expRu: 'При переходе пути рядом со стоящими вагонами дистанция составляет не менее 2,0 м (DGUV 5.3).',
+    expDe:
+      'Beim Überqueren neben stehenden Fahrzeugen gilt nach DGUV Information 214-089 (5.3) ein Mindestabstand von 2,0 m.',
+    expRu:
+      'По DGUV Information 214-089 (5.3) при переходе пути рядом со стоящими вагонами дистанция составляет не менее 2,0 м.',
   },
   {
     id: 'bz_7',
@@ -132,8 +134,38 @@ export const BLITZ_QUESTIONS: BlitzQuestion[] = [
       { de: 'Mindestens 3,0 m', ru: 'Не менее 3,0 м', correct: false },
     ],
     isBetriebsgefahr: true,
-    expDe: 'Aufrechtes Hindurchgehen ist erst ab mindestens 5,0 m Abstand erlaubt; darunter gebückt am Kupplergriff.',
-    expRu: 'В полный рост между буферами можно проходить только при зазоре ≥ 5,0 м. Если меньше 5 м — подныривать под буферами, держась за Kupplergriff.',
+    expDe:
+      'Nach DGUV Information 214-089 (5.3) ist das aufrechte Hindurchgehen zwischen zwei stehenden Fahrzeugen erst ab mindestens 5,0 m Abstand erlaubt. Durchschwingen unter Puffern, Hindurchkriechen unter Fahrzeugen und Übersteigen von Kupplungen sind verboten (Betriebsgefahr!).',
+    expRu:
+      'По DGUV Information 214-089 (5.3) проходить в полный рост между двумя стоящими вагонами допускается только при расстоянии не менее 5,0 м. Проскакивать под буферами, пролезать под вагонами и перелезать через сцепки запрещено (Betriebsgefahr!).',
+  },
+  {
+    id: 'bz_13',
+    page: 5,
+    qDe: 'Wie dürfen Sie nach DGUV Information 214-089 sicher auf die andere Seite eines stehenden Zuges gelangen?',
+    qRu: 'Как по правилам DGUV Information 214-089 можно безопасно перейти на другую сторону стоящего состава?',
+    options: [
+      {
+        de: 'Zug mit mindestens 2,0 m Sicherheitsabstand umlaufen, Übergangsbühnen/unbesetzte Reisezugwagen nutzen oder nur bei ≥ 5,0 m Abstand zwischen Fahrzeugen aufrecht hindurchgehen',
+        ru: 'Обойти состав с дистанцией ≥ 2,0 м, воспользоваться переходной площадкой/пустым пассажирским вагоном или пройти в полный рост при зазоре ≥ 5,0 м между вагонами',
+        correct: true,
+      },
+      {
+        de: 'Sich unter den Puffern hindurchschwingen, solange man sich am Kupplergriff festhält',
+        ru: 'Проскочить под буферами, крепко держась за поручень сцепщика (Kupplergriff)',
+        correct: false,
+      },
+      {
+        de: 'Über Puffer und Kupplungen klettern oder geduckt unter einem Wagen hindurchkriechen',
+        ru: 'Перелезть через буфера и сцепку или пригнувшись пролезть под вагоном',
+        correct: false,
+      },
+    ],
+    isBetriebsgefahr: true,
+    expDe:
+      'Nach DGUV Information 214-089 (5.3) sind Durchschwingen unter Puffern, Übersteigen von Puffern/Kupplungen und Hindurchkriechen unter Fahrzeugen verboten (Betriebsgefahr!). Sicher: ≥ 2,0 m Abstand beim Umlaufen oder ≥ 5,0 m Abstand beim aufrechten Hindurchgehen.',
+    expRu:
+      'По DGUV Information 214-089 (5.3) проскакивать под буферами, перелезать через сцепки/буфера и пролезать под подвижным составом запрещено (Betriebsgefahr!). Безопасно: обход с дистанцией ≥ 2,0 м или проход в полный рост между буферами при зазоре ≥ 5,0 м.',
   },
   {
     id: 'bz_8',

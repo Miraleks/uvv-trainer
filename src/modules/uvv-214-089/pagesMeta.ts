@@ -1,4 +1,4 @@
-import type { PageMeta } from '../types/trainer';
+import type { PageMeta } from '../../types/trainer';
 
 export const PAGES_META: PageMeta[] = [
   {

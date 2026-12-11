@@ -1,4 +1,4 @@
-import type { PictoIconType } from '../../types/trainer';
+import type { PictoIconType } from '../../../types/trainer';
 
 interface PictoIconProps {
   type: PictoIconType;

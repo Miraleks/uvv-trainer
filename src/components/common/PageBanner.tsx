@@ -1,13 +1,5 @@
-import type { MistakeRecord, PageMeta } from '../../../types/trainer';
-import { RuOnly } from '../../common/BilingualText';
-
-export interface WorkbookPageProps {
-  solvedTasks: Record<string, boolean>;
-  onTaskSolved: (taskId: string) => void;
-  onRecordMistake: (mistake: MistakeRecord) => void;
-  onClearMistake: (id: string) => void;
-  onShowToast: (de: string, ru?: string, icon?: string) => void;
-}
+import type { PageMeta } from '../../types/trainer';
+import { RuOnly } from './BilingualText';
 
 interface PageBannerProps {
   meta: PageMeta;

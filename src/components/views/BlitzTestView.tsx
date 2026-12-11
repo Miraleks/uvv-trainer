@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { BLITZ_QUESTIONS } from '../../data/blitzQuestions';
 import type { BlitzOption, BlitzQuestion, MistakeRecord } from '../../types/trainer';
 import { BilingualText, RuOnly } from '../common/BilingualText';
 import { FeedbackBanner, type FeedbackState } from '../common/FeedbackBanner';
@@ -19,6 +18,8 @@ interface BlitzSessionState {
 }
 
 interface BlitzTestViewProps {
+  questions: BlitzQuestion[];
+  pagesCount: number;
   onRecordMistake: (mistake: MistakeRecord) => void;
   onClearMistake: (id: string) => void;
   onGoToMistakes: () => void;
@@ -44,15 +45,35 @@ const INITIAL_SESSION: BlitzSessionState = {
 };
 
 export function BlitzTestView({
+  questions,
+  pagesCount,
   onRecordMistake,
   onClearMistake,
   onGoToMistakes,
 }: BlitzTestViewProps) {
   const [session, setSession] = useState<BlitzSessionState>(INITIAL_SESSION);
 
+  const testLength = Math.min(10, questions.length);
+
+  if (questions.length === 0) {
+    return (
+      <section className="max-w-3xl mx-auto">
+        <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 text-center space-y-3">
+          <div className="text-3xl">⚡</div>
+          <h2 className="text-lg font-extrabold text-slate-900">
+            <BilingualText
+              de="Noch keine Blitz-Test-Fragen verfügbar"
+              ru="Вопросы для блиц-теста пока не добавлены"
+            />
+          </h2>
+        </div>
+      </section>
+    );
+  }
+
   const startBlitzTest = () => {
-    const picked: ShuffledBlitzQuestion[] = shuffleArray(BLITZ_QUESTIONS)
-      .slice(0, 10)
+    const picked: ShuffledBlitzQuestion[] = shuffleArray(questions)
+      .slice(0, testLength)
       .map((q) => ({
         ...q,
         shuffledOptions: shuffleArray(q.options),
@@ -136,21 +157,27 @@ export function BlitzTestView({
           </div>
           <div className="space-y-2">
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-              Schnelltest / Lernzielkontrolle (LZK)
+              <BilingualText
+                de="Schnelltest / Lernzielkontrolle (LZK)"
+                ru="Блиц-тест (LZK)"
+                separator=" — "
+              />
             </h2>
             <p className="text-sm text-slate-600 max-w-xl mx-auto">
-              10 Zufallsfragen aus allen 9 Seiten des Arbeitshefts. Kritische Fehler werden als{' '}
-              <strong>Betriebsgefahr</strong> markiert und im Fehlertraining gespeichert.
+              {testLength} Zufallsfragen aus allen {pagesCount} Seiten des Arbeitshefts. Kritische
+              Fehler werden als <strong>Betriebsgefahr</strong> markiert und im Fehlertraining
+              gespeichert.
               <RuOnly className="block mt-1.5">
-                10 случайных вопросов из всех 9 страниц рабочей тетради DEA. Ошибки в критически
-                важных правилах помечаются как <strong>Betriebsgefahr</strong> (как на реальной
-                проверке DEA) и автоматически попадают в раздел «Работа над ошибками».
+                {testLength} случайных вопросов из всех {pagesCount} страниц рабочей тетради DEA.
+                Ошибки в критически важных правилах помечаются как <strong>Betriebsgefahr</strong>{' '}
+                (как на реальной проверке DEA) и автоматически попадают в раздел «Работа над
+                ошибками».
               </RuOnly>
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-3 text-xs font-semibold text-slate-600">
             <span className="px-3 py-1.5 rounded-xl bg-slate-100">
-              <BilingualText de="📋 10 Fragen" ru="10 вопросов" />
+              <BilingualText de={`📋 ${testLength} Fragen`} ru={`${testLength} вопросов`} />
             </span>
             <span className="px-3 py-1.5 rounded-xl bg-slate-100">
               <BilingualText
@@ -304,8 +331,7 @@ export function BlitzTestView({
 
         <div className="space-y-2.5">
           {currentQ.shuffledOptions.map((opt, idx) => {
-            let btnClasses =
-              'w-full text-left p-4 rounded-xl transition space-y-1 ';
+            let btnClasses = 'w-full text-left p-4 rounded-xl transition space-y-1 ';
 
             if (!isAnswered) {
               btnClasses += 'border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer';

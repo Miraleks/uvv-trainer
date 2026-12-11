@@ -1,29 +1,26 @@
 import { useState } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
-import { PAGES_META } from '../../../data/pagesMeta';
+import { useWorkbookContext } from '../../../context/WorkbookContext';
+import { PAGES_META } from '../pagesMeta';
 import {
   P6_PASSING_TRAIN_TASK,
   P6_STRIPE_OPTIONS,
   P6_TRACK_STRIPES,
-} from '../../../data/workbookQuestions';
+} from '../workbookQuestions';
 import {
   BilingualText,
   formatOptionLabel,
   formatPlaceholder,
-} from '../../common/BilingualText';
-import { FeedbackBanner, type FeedbackState } from '../../common/FeedbackBanner';
-import { MultiSelectTask } from '../../common/MultiSelectTask';
-import { TaskCard } from '../../common/TaskCard';
-import { TrackStripe } from '../../svg/TrackStripes';
-import { PageBanner, type WorkbookPageProps } from './PageBanner';
+} from '../../../components/common/BilingualText';
+import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
+import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
+import { TaskCard } from '../../../components/common/TaskCard';
+import { TrackStripe } from '../svg/TrackStripes';
+import { PageBanner } from '../../../components/common/PageBanner';
 
-export function Page6({
-  solvedTasks,
-  onTaskSolved,
-  onRecordMistake,
-  onClearMistake,
-  onShowToast,
-}: WorkbookPageProps) {
+export function Page6() {
+  const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
+    useWorkbookContext();
   const { isBilingual } = useLanguage();
   const [stripeAnswers, setStripeAnswers] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState(false);

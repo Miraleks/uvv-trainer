@@ -1,24 +1,21 @@
 import { useState } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
-import { PAGES_META } from '../../../data/pagesMeta';
+import { useWorkbookContext } from '../../../context/WorkbookContext';
+import { PAGES_META } from '../pagesMeta';
 import {
   P8_CATENARY_ROOF_TASK,
   P8_OVERHEAD_DISTANCES,
   P8_SHOCK_OPTIONS,
-} from '../../../data/workbookQuestions';
-import { BilingualText, formatPlaceholder, RuOnly } from '../../common/BilingualText';
-import { FeedbackBanner, type FeedbackState } from '../../common/FeedbackBanner';
-import { MultiSelectTask } from '../../common/MultiSelectTask';
-import { TaskCard } from '../../common/TaskCard';
-import { PageBanner, type WorkbookPageProps } from './PageBanner';
+} from '../workbookQuestions';
+import { BilingualText, formatPlaceholder, RuOnly } from '../../../components/common/BilingualText';
+import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
+import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
+import { TaskCard } from '../../../components/common/TaskCard';
+import { PageBanner } from '../../../components/common/PageBanner';
 
-export function Page8({
-  solvedTasks,
-  onTaskSolved,
-  onRecordMistake,
-  onClearMistake,
-  onShowToast,
-}: WorkbookPageProps) {
+export function Page8() {
+  const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
+    useWorkbookContext();
   const { isBilingual } = useLanguage();
 
   // Task 8.1: Electric shock

@@ -1,20 +1,51 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ALL_TASK_IDS } from '../data/pagesMeta';
+import {
+  getModuleById,
+  getModuleTaskIds,
+  TRAINING_MODULES,
+} from '../modules/registry';
 import type {
   LanguageMode,
   MistakeRecord,
+  ModuleProgressState,
+  ModuleProgressSummary,
   ToastMessage,
   TrainerViewMode,
+  TrainingModule,
 } from '../types/trainer';
-import { useTrainerStorage } from './useTrainerStorage';
+import { DEFAULT_MODULE_PROGRESS, useTrainerStorage } from './useTrainerStorage';
+
+function computeModuleSummary(
+  module: TrainingModule,
+  progress?: ModuleProgressState
+): ModuleProgressSummary {
+  const taskIds = getModuleTaskIds(module);
+  const total = taskIds.length;
+  const solvedTasks = progress?.solvedTasks ?? {};
+  const done = taskIds.filter((id) => Boolean(solvedTasks[id])).length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const mistakesCount = Object.keys(progress?.mistakes ?? {}).length;
+
+  return { done, total, pct, mistakesCount };
+}
 
 export function useTrainerState() {
-  const { persistedState, updatePersistedState } = useTrainerStorage();
+  const { portalState, updatePortalState } = useTrainerStorage();
+
+  // `null` renders the Module Hub overview screen
+  const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
   const [currentMode, setCurrentMode] = useState<TrainerViewMode>('workbook');
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
   const toastTimerRef = useRef<number | null>(null);
+
+  const activeModule = useMemo(() => getModuleById(activeModuleId), [activeModuleId]);
+
+  const activeModuleProgress: ModuleProgressState = useMemo(() => {
+    if (!activeModuleId) return DEFAULT_MODULE_PROGRESS;
+    return portalState.modules[activeModuleId] ?? DEFAULT_MODULE_PROGRESS;
+  }, [activeModuleId, portalState.modules]);
 
   const showToast = useCallback((messageDe: string, messageRu?: string, icon = '✅') => {
     if (toastTimerRef.current !== null) {
@@ -37,68 +68,101 @@ export function useTrainerState() {
 
   const setLangMode = useCallback(
     (mode: LanguageMode) => {
-      updatePersistedState((prev) => ({ ...prev, langMode: mode }));
+      updatePortalState((prev) => ({ ...prev, langMode: mode }));
     },
-    [updatePersistedState]
+    [updatePortalState]
+  );
+
+  const openModule = useCallback((moduleId: string, initialMode: TrainerViewMode = 'workbook') => {
+    const target = getModuleById(moduleId);
+    if (!target || target.status === 'coming_soon') return;
+    setActiveModuleId(moduleId);
+    setCurrentMode(initialMode);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const goToModuleHub = useCallback(() => {
+    setActiveModuleId(null);
+    setIsResetModalOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const updateActiveModuleProgress = useCallback(
+    (updater: (current: ModuleProgressState) => ModuleProgressState) => {
+      if (!activeModuleId) return;
+      updatePortalState((prev) => {
+        const current = prev.modules[activeModuleId] ?? DEFAULT_MODULE_PROGRESS;
+        return {
+          ...prev,
+          modules: {
+            ...prev.modules,
+            [activeModuleId]: updater(current),
+          },
+        };
+      });
+    },
+    [activeModuleId, updatePortalState]
   );
 
   const selectPage = useCallback(
     (pageNum: number) => {
-      const clamped = Math.min(9, Math.max(1, pageNum));
-      updatePersistedState((prev) => ({ ...prev, selectedPage: clamped }));
+      const maxPage = activeModule ? Math.max(1, activeModule.pagesMeta.length) : 1;
+      const clamped = Math.min(maxPage, Math.max(1, pageNum));
+      updateActiveModuleProgress((current) => ({ ...current, selectedPage: clamped }));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [updatePersistedState]
+    [activeModule, updateActiveModuleProgress]
   );
 
   const recordTaskSolved = useCallback(
     (taskId: string) => {
-      updatePersistedState((prev) => ({
-        ...prev,
-        solvedTasks: { ...prev.solvedTasks, [taskId]: true },
+      updateActiveModuleProgress((current) => ({
+        ...current,
+        solvedTasks: { ...current.solvedTasks, [taskId]: true },
       }));
     },
-    [updatePersistedState]
+    [updateActiveModuleProgress]
   );
 
   const recordMistake = useCallback(
     (item: MistakeRecord) => {
-      updatePersistedState((prev) => ({
-        ...prev,
-        mistakes: { ...prev.mistakes, [item.id]: item },
+      updateActiveModuleProgress((current) => ({
+        ...current,
+        mistakes: { ...current.mistakes, [item.id]: item },
       }));
     },
-    [updatePersistedState]
+    [updateActiveModuleProgress]
   );
 
   const clearMistake = useCallback(
     (id: string) => {
-      updatePersistedState((prev) => {
-        if (!prev.mistakes[id]) return prev;
-        const nextMistakes = { ...prev.mistakes };
+      updateActiveModuleProgress((current) => {
+        if (!current.mistakes[id]) return current;
+        const nextMistakes = { ...current.mistakes };
         delete nextMistakes[id];
-        return { ...prev, mistakes: nextMistakes };
+        return { ...current, mistakes: nextMistakes };
       });
     },
-    [updatePersistedState]
+    [updateActiveModuleProgress]
   );
 
   const clearAllMistakes = useCallback(() => {
-    updatePersistedState((prev) => ({ ...prev, mistakes: {} }));
+    updateActiveModuleProgress((current) => ({ ...current, mistakes: {} }));
     showToast('Liste geleert', 'Список ошибок очищен');
-  }, [showToast, updatePersistedState]);
+  }, [showToast, updateActiveModuleProgress]);
 
   const confirmResetProgress = useCallback(() => {
-    // Preserve selected langMode when resetting quiz/workbook progress
-    updatePersistedState((prev) => ({
-      ...prev,
+    // Reset only the currently active module; preserve global langMode and other modules
+    if (!activeModuleId) return;
+    updateActiveModuleProgress((current) => ({
+      ...current,
       solvedTasks: {},
       mistakes: {},
     }));
     setResetVersion((v) => v + 1);
     setIsResetModalOpen(false);
-    showToast('Fortschritt zurückgesetzt', 'Весь прогресс сброшен', '🔄');
-  }, [showToast, updatePersistedState]);
+    showToast('Modul-Fortschritt zurückgesetzt', 'Прогресс модуля сброшен', '🔄');
+  }, [activeModuleId, showToast, updateActiveModuleProgress]);
 
   const goToPageFromMistake = useCallback(
     (pageNum: number) => {
@@ -108,32 +172,67 @@ export function useTrainerState() {
     [selectPage]
   );
 
-  const progress = useMemo(() => {
-    const total = ALL_TASK_IDS.length;
-    const done = ALL_TASK_IDS.filter((id) => Boolean(persistedState.solvedTasks[id])).length;
+  const moduleSummaries = useMemo<Record<string, ModuleProgressSummary>>(() => {
+    const summaries: Record<string, ModuleProgressSummary> = {};
+    for (const mod of TRAINING_MODULES) {
+      summaries[mod.id] = computeModuleSummary(mod, portalState.modules[mod.id]);
+    }
+    return summaries;
+  }, [portalState.modules]);
+
+  const overallProgress = useMemo<ModuleProgressSummary>(() => {
+    let done = 0;
+    let total = 0;
+    let mistakesCount = 0;
+
+    for (const mod of TRAINING_MODULES) {
+      if (mod.status === 'coming_soon') continue;
+      const summary = moduleSummaries[mod.id];
+      if (!summary) continue;
+      done += summary.done;
+      total += summary.total;
+      mistakesCount += summary.mistakesCount;
+    }
+
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    return { done, total, pct };
-  }, [persistedState.solvedTasks]);
+    return { done, total, pct, mistakesCount };
+  }, [moduleSummaries]);
+
+  const activeProgress = useMemo<ModuleProgressSummary>(() => {
+    if (!activeModule) return { done: 0, total: 0, pct: 0, mistakesCount: 0 };
+    return moduleSummaries[activeModule.id] ?? { done: 0, total: 0, pct: 0, mistakesCount: 0 };
+  }, [activeModule, moduleSummaries]);
 
   const mistakesList = useMemo(
-    () => Object.values(persistedState.mistakes),
-    [persistedState.mistakes]
+    () => Object.values(activeModuleProgress.mistakes),
+    [activeModuleProgress.mistakes]
   );
 
+  const selectedPage = useMemo(() => {
+    const maxPage = activeModule ? Math.max(1, activeModule.pagesMeta.length) : 1;
+    return Math.min(maxPage, Math.max(1, activeModuleProgress.selectedPage));
+  }, [activeModule, activeModuleProgress.selectedPage]);
+
   return {
-    langMode: persistedState.langMode,
-    selectedPage: persistedState.selectedPage,
-    solvedTasks: persistedState.solvedTasks,
-    mistakes: persistedState.mistakes,
+    langMode: portalState.langMode,
+    activeModuleId,
+    activeModule,
+    selectedPage,
+    solvedTasks: activeModuleProgress.solvedTasks,
+    mistakes: activeModuleProgress.mistakes,
     mistakesList,
     mistakesCount: mistakesList.length,
     currentMode,
-    progress,
+    activeProgress,
+    overallProgress,
+    moduleSummaries,
     toast,
     isResetModalOpen,
     resetVersion,
     setCurrentMode,
     setLangMode,
+    openModule,
+    goToModuleHub,
     selectPage,
     recordTaskSolved,
     recordMistake,
@@ -146,5 +245,3 @@ export function useTrainerState() {
     goToPageFromMistake,
   };
 }
-
-export type TrainerStateController = ReturnType<typeof useTrainerState>;

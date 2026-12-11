@@ -3,11 +3,19 @@ import { BilingualText, RuOnly } from './BilingualText';
 
 interface ResetModalProps {
   isOpen: boolean;
+  moduleCode?: string;
+  moduleTitleDe?: string;
   onClose: () => void;
   onConfirm: () => void;
 }
 
-export function ResetModal({ isOpen, onClose, onConfirm }: ResetModalProps) {
+export function ResetModal({
+  isOpen,
+  moduleCode,
+  moduleTitleDe,
+  onClose,
+  onConfirm,
+}: ResetModalProps) {
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -35,20 +43,29 @@ export function ResetModal({ isOpen, onClose, onConfirm }: ResetModalProps) {
           <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center font-bold text-lg shrink-0">
             !
           </div>
-          <h3 id="reset-modal-title" className="font-bold text-lg text-slate-900">
-            <BilingualText
-              de="Fortschritt zurücksetzen?"
-              ru="Сбросить прогресс?"
-              separator=" "
-            />
-          </h3>
+          <div>
+            <h3 id="reset-modal-title" className="font-bold text-lg text-slate-900">
+              <BilingualText
+                de="Modul-Fortschritt zurücksetzen?"
+                ru="Сбросить прогресс модуля?"
+                separator=" "
+              />
+            </h3>
+            {moduleCode && (
+              <p className="text-xs font-semibold text-slate-500">
+                {moduleCode}
+                {moduleTitleDe ? ` — ${moduleTitleDe}` : ''}
+              </p>
+            )}
+          </div>
         </div>
 
         <p className="text-sm text-slate-600">
-          Alle gelösten Aufgaben auf den 9 Seiten und die gespeicherten Fehler werden gelöscht.
+          Alle gelösten Aufgaben und gespeicherten Fehler in diesem Modul werden gelöscht. Andere
+          Module und Ihre Spracheinstellung bleiben unverändert.
           <RuOnly className="block mt-1">
-            Все выполненные задания по 9 страницам и список вопросов в разделе «Работа над ошибками»
-            будут очищены.
+            Все выполненные задания и список ошибок только в этом модуле будут очищены. Прогресс в
+            других модулях и выбранный язык сохранятся.
           </RuOnly>
         </p>
 

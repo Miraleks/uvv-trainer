@@ -1,18 +1,10 @@
-import { PAGES_META } from '../../data/pagesMeta';
-import type { MistakeRecord } from '../../types/trainer';
+import { useMemo } from 'react';
+import { WorkbookContext } from '../../context/WorkbookContext';
+import type { MistakeRecord, TrainingModule } from '../../types/trainer';
 import { BilingualText } from '../common/BilingualText';
-import { Page1 } from './pages/Page1';
-import { Page2 } from './pages/Page2';
-import { Page3 } from './pages/Page3';
-import { Page4 } from './pages/Page4';
-import { Page5 } from './pages/Page5';
-import { Page6 } from './pages/Page6';
-import { Page7 } from './pages/Page7';
-import { Page8 } from './pages/Page8';
-import { Page9 } from './pages/Page9';
-import type { WorkbookPageProps } from './pages/PageBanner';
 
 interface WorkbookViewProps {
+  activeModule: TrainingModule;
   selectedPage: number;
   solvedTasks: Record<string, boolean>;
   resetVersion: number;
@@ -23,19 +15,8 @@ interface WorkbookViewProps {
   onShowToast: (de: string, ru?: string, icon?: string) => void;
 }
 
-const PAGE_COMPONENTS: Record<number, React.ComponentType<WorkbookPageProps>> = {
-  1: Page1,
-  2: Page2,
-  3: Page3,
-  4: Page4,
-  5: Page5,
-  6: Page6,
-  7: Page7,
-  8: Page8,
-  9: Page9,
-};
-
 export function WorkbookView({
+  activeModule,
   selectedPage,
   solvedTasks,
   resetVersion,
@@ -45,11 +26,39 @@ export function WorkbookView({
   onClearMistake,
   onShowToast,
 }: WorkbookViewProps) {
-  const ActivePageComponent = PAGE_COMPONENTS[selectedPage] ?? Page1;
+  const pagesMeta = activeModule.pagesMeta;
+  const totalPages = pagesMeta.length;
+
+  const workbookContextValue = useMemo(
+    () => ({
+      solvedTasks,
+      onTaskSolved,
+      onRecordMistake,
+      onClearMistake,
+      onShowToast,
+    }),
+    [solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast]
+  );
+
+  if (totalPages === 0) {
+    return (
+      <section className="max-w-3xl mx-auto">
+        <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 text-center space-y-3">
+          <div className="text-3xl">{activeModule.icon}</div>
+          <h2 className="text-lg font-extrabold text-slate-900">
+            <BilingualText
+              de="Noch keine Arbeitsheft-Seiten hinterlegt"
+              ru="Страницы рабочей тетради ещё не добавлены"
+            />
+          </h2>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="space-y-5">
-      {/* Page Selector Grid (Pages 1–9) */}
+      {/* Generic Page Selector Grid driven by activeModule.pagesMeta */}
       <div className="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500">
@@ -57,18 +66,18 @@ export function WorkbookView({
           </h2>
           <span className="text-xs font-semibold text-slate-600">
             <BilingualText
-              de={`Seite ${selectedPage} von 9`}
-              ru={`(Страница ${selectedPage} из 9)`}
+              de={`Seite ${selectedPage} von ${totalPages}`}
+              ru={`(Страница ${selectedPage} из ${totalPages})`}
               separator=" "
             />
           </span>
         </div>
 
         <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2">
-          {PAGES_META.map((page) => {
+          {pagesMeta.map((page) => {
             const isSelected = selectedPage === page.num;
             const doneCount = page.taskIds.filter((id) => Boolean(solvedTasks[id])).length;
-            const isComplete = doneCount === page.taskIds.length;
+            const isComplete = page.taskIds.length > 0 && doneCount === page.taskIds.length;
 
             let cardClasses =
               'p-2 rounded-xl border text-left transition-all flex flex-col justify-between min-h-[62px] cursor-pointer ';
@@ -120,15 +129,12 @@ export function WorkbookView({
         </div>
       </div>
 
-      {/* Active Workbook Page */}
-      <ActivePageComponent
-        key={`${selectedPage}-${resetVersion}`}
-        solvedTasks={solvedTasks}
-        onTaskSolved={onTaskSolved}
-        onRecordMistake={onRecordMistake}
-        onClearMistake={onClearMistake}
-        onShowToast={onShowToast}
-      />
+      {/* Active Workbook Page rendered via activeModule.renderWorkbookPage */}
+      <WorkbookContext.Provider value={workbookContextValue}>
+        <div key={`${activeModule.id}-${selectedPage}-${resetVersion}`}>
+          {activeModule.renderWorkbookPage(selectedPage)}
+        </div>
+      </WorkbookContext.Provider>
 
       {/* Previous / Next Page Footer Navigation */}
       <div className="flex items-center justify-between pt-2 pb-6">
@@ -144,7 +150,7 @@ export function WorkbookView({
         <button
           type="button"
           onClick={() => onSelectPage(selectedPage + 1)}
-          disabled={selectedPage >= 9}
+          disabled={selectedPage >= totalPages}
           className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm disabled:opacity-40 transition flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
         >
           <BilingualText de="Nächste Seite" ru="Следующая стр." />

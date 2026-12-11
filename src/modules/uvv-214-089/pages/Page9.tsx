@@ -1,25 +1,22 @@
 import { useState } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
-import { PAGES_META } from '../../../data/pagesMeta';
+import { useWorkbookContext } from '../../../context/WorkbookContext';
+import { PAGES_META } from '../pagesMeta';
 import {
   P9_ARBZG_A_OPTIONS,
   P9_ARBZG_B_OPTIONS,
   P9_ARBZG_C_OPTIONS,
   P9_INCIDENTS_TASK,
-} from '../../../data/workbookQuestions';
-import { BilingualText, formatPlaceholder, RuOnly } from '../../common/BilingualText';
-import { FeedbackBanner, type FeedbackState } from '../../common/FeedbackBanner';
-import { MultiSelectTask } from '../../common/MultiSelectTask';
-import { TaskCard } from '../../common/TaskCard';
-import { PageBanner, type WorkbookPageProps } from './PageBanner';
+} from '../workbookQuestions';
+import { BilingualText, formatPlaceholder, RuOnly } from '../../../components/common/BilingualText';
+import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
+import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
+import { TaskCard } from '../../../components/common/TaskCard';
+import { PageBanner } from '../../../components/common/PageBanner';
 
-export function Page9({
-  solvedTasks,
-  onTaskSolved,
-  onRecordMistake,
-  onClearMistake,
-  onShowToast,
-}: WorkbookPageProps) {
+export function Page9() {
+  const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
+    useWorkbookContext();
   const { isBilingual } = useLanguage();
   const [arbA, setArbA] = useState('');
   const [arbB, setArbB] = useState('');

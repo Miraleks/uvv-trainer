@@ -2,6 +2,7 @@ import type { TrainerViewMode } from '../../types/trainer';
 import { BilingualText } from '../common/BilingualText';
 
 interface ModeTabsProps {
+  pagesCount: number;
   currentMode: TrainerViewMode;
   mistakesCount: number;
   onSelectMode: (mode: TrainerViewMode) => void;
@@ -15,39 +16,44 @@ interface TabConfig {
   showBadge?: boolean;
 }
 
-const MODE_TABS: TabConfig[] = [
-  {
-    mode: 'workbook',
-    icon: '📘',
-    labelDe: 'Arbeitsheft (S. 1–9)',
-    labelRu: 'Рабочая тетрадь (Стр. 1–9)',
-  },
-  {
-    mode: 'blitz',
-    icon: '⚡',
-    labelDe: 'Blitz-Test (LZK)',
-    labelRu: 'Блиц-тест (LZK)',
-  },
-  {
-    mode: 'cards',
-    icon: '🗂️',
-    labelDe: 'Zahlen & Begriffe',
-    labelRu: 'Карточки цифр и терминов',
-  },
-  {
-    mode: 'mistakes',
-    icon: '🎯',
-    labelDe: 'Fehlertraining',
-    labelRu: 'Работа над ошибками',
-    showBadge: true,
-  },
-];
+export function ModeTabs({
+  pagesCount,
+  currentMode,
+  mistakesCount,
+  onSelectMode,
+}: ModeTabsProps) {
+  const modeTabs: TabConfig[] = [
+    {
+      mode: 'workbook',
+      icon: '📘',
+      labelDe: `Arbeitsheft (S. 1–${pagesCount})`,
+      labelRu: `Рабочая тетрадь (Стр. 1–${pagesCount})`,
+    },
+    {
+      mode: 'blitz',
+      icon: '⚡',
+      labelDe: 'Blitz-Test (LZK)',
+      labelRu: 'Блиц-тест (LZK)',
+    },
+    {
+      mode: 'cards',
+      icon: '🗂️',
+      labelDe: 'Zahlen & Begriffe',
+      labelRu: 'Карточки цифр и терминов',
+    },
+    {
+      mode: 'mistakes',
+      icon: '🎯',
+      labelDe: 'Fehlertraining',
+      labelRu: 'Работа над ошибками',
+      showBadge: true,
+    },
+  ];
 
-export function ModeTabs({ currentMode, mistakesCount, onSelectMode }: ModeTabsProps) {
   return (
     <nav className="bg-slate-800/80 border-t border-slate-700/80" aria-label="Trainer modes">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto">
-        {MODE_TABS.map((tab) => {
+        {modeTabs.map((tab) => {
           const isActive = currentMode === tab.mode;
           return (
             <button

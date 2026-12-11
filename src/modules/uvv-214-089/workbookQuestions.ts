@@ -10,7 +10,7 @@ import type {
   SafetyColorItem,
   SelectOption,
   TrackStripeItem,
-} from '../types/trainer';
+} from '../../types/trainer';
 
 // =============================================================================
 // Page 1: Allgemeine Anforderungen (DGUV 4.1–4.4)
@@ -566,7 +566,7 @@ export const P5_DIST_BETWEEN_OPTIONS: SelectOption[] = [
   {
     value: '5m',
     de: 'Mindestens 5,0 m',
-    ru: 'при < 5 м — подныривать под буферами за Kupplergriff',
+    ru: 'не менее 5,0 м между буферами',
     ruSeparator: 'paren',
   },
   { value: '2m', de: 'Mindestens 2,0 m' },
@@ -581,9 +581,9 @@ export const P5_JA_NEIN: JaNeinQuestion[] = [
     ans: 'nein',
     isBetriebsgefahr: true,
     expDe:
-      'Falsch (NEIN)! Das Hindurchgehen unter Mittelpufferkupplungen ist verboten (DGUV 5.3).',
+      'Falsch (NEIN) — Betriebsgefahr! Nach DGUV Information 214-089 (5.3) ist das Hindurchgehen unter Mittelpufferkupplungen und Fahrzeugen sowie das Übersteigen von Kupplungen strikt verboten.',
     expRu:
-      'Неверно (NEIN)! Проход под автосцепками (Mittelpufferkupplungen) категорически запрещён (DGUV 5.3)!',
+      'Неверно (NEIN) — Betriebsgefahr! По DGUV Information 214-089 (5.3) проход под автосцепками (Mittelpufferkupplungen) и вагонами, а также перелезание через сцепки категорически запрещены.',
   },
   {
     id: 'p5_jn_2',
@@ -592,9 +592,9 @@ export const P5_JA_NEIN: JaNeinQuestion[] = [
     ans: 'nein',
     isBetriebsgefahr: true,
     expDe:
-      'Falsch (NEIN)! Der Mindestabstand zu stehenden Fahrzeugen beim Überqueren beträgt mindestens 2,0 m (nicht 1 m).',
+      'Falsch (NEIN) — Betriebsgefahr! Nach DGUV Information 214-089 (5.3) beträgt der Mindestabstand beim Überqueren neben stehenden Fahrzeugen mindestens 2,0 m (nicht 1,0 m).',
     expRu:
-      'Ловушка (NEIN)! Минимальный безопасный зазор при обходе/переходе пути возле стоящего подвижного состава составляет 2,0 м (не 1 м!).',
+      'Ловушка (NEIN) — Betriebsgefahr! По DGUV Information 214-089 (5.3) минимальный безопасный зазор при переходе пути рядом со стоящим подвижным составом составляет не менее 2,0 м (не 1,0 м!).',
   },
   {
     id: 'p5_jn_3',
@@ -613,8 +613,9 @@ export const P5_JA_NEIN: JaNeinQuestion[] = [
     ans: 'nein',
     isBetriebsgefahr: true,
     expDe:
-      'Falsch (NEIN)! Das Besteigen von Kesselwagen / Übersteigen von Wagen ist verboten.',
-    expRu: 'Неверно (NEIN)! Подниматься на цистерны и перелезать через вагоны запрещено.',
+      'Falsch (NEIN) — Betriebsgefahr! Das Besteigen von Kesselwagen sowie das Übersteigen von Fahrzeugen, Puffern oder Kupplungen ist nach DGUV Information 214-089 (5.3) verboten.',
+    expRu:
+      'Неверно (NEIN) — Betriebsgefahr! По DGUV Information 214-089 (5.3) подниматься на цистерны и перелезать через вагоны, буфера или сцепки запрещено.',
   },
   {
     id: 'p5_jn_5',
@@ -634,9 +635,9 @@ export const P5_JA_NEIN: JaNeinQuestion[] = [
     ans: 'nein',
     isBetriebsgefahr: true,
     expDe:
-      'Falsch (NEIN)! „Durchschwingen“ ist verboten; unter den Puffern darf nur ruhig und gebückt am Kupplergriff hindurchgegangen werden.',
+      'Falsch (NEIN) — Betriebsgefahr! Nach DGUV Information 214-089 (5.3) sind das Durchschwingen unter Puffern, das Hindurchkriechen unter Fahrzeugen und das Übersteigen von Puffern/Kupplungen verboten. Zwischen stehenden Fahrzeugen darf nur aufrecht ab mindestens 5,0 m Abstand hindurchgegangen werden; beim Umlaufen gilt ein Sicherheitsabstand von mindestens 2,0 m.',
     expRu:
-      'Неверно (NEIN)! «Проскакивать» (durchschwingen) запрещено: подныривать под буферами в наклонном положении допускается только спокойно, при полной остановке вагонов, держась за Kupplergriff.',
+      'Неверно (NEIN) — Betriebsgefahr! По правилам DGUV Information 214-089 (5.3) проскакивать под буферами, пролезать под подвижным составом и перелезать через буфера/сцепки запрещено. Проходить в полный рост между буферами допускается только при расстоянии не менее 5,0 м, а при обходе стоящего состава нужно соблюдать дистанцию не менее 2,0 м.',
   },
   {
     id: 'p5_jn_7',
@@ -645,9 +646,9 @@ export const P5_JA_NEIN: JaNeinQuestion[] = [
     ans: 'nein',
     isBetriebsgefahr: true,
     expDe:
-      'Falsch (NEIN) — Lebensgefahr! Das Hindurchkriechen unter Fahrzeugen ist strikt verboten.',
+      'Falsch (NEIN) — Lebensgefahr / Betriebsgefahr! Das Hindurchkriechen unter Fahrzeugen ist nach DGUV Information 214-089 (5.3) strikt verboten.',
     expRu:
-      'Неверно (NEIN) — смертельно опасно! Пролезать под подвижным составом строго запрещено при любых условиях.',
+      'Неверно (NEIN) — смертельно опасно (Betriebsgefahr)! По DGUV Information 214-089 (5.3) пролезать под подвижным составом строго запрещено при любых условиях.',
   },
 ];
 

@@ -1,24 +1,25 @@
 import { useRef, useState } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
-import { PAGES_META } from '../../../data/pagesMeta';
+import { useWorkbookContext } from '../../../context/WorkbookContext';
+import { PAGES_META } from '../pagesMeta';
 import {
   P7_CORRECT_ORDER,
   P7_COUPLING_PARTS,
   P7_ELECTRIC_COUPLING_TASK,
   P7_PART_OPTIONS,
-} from '../../../data/workbookQuestions';
+} from '../workbookQuestions';
 import type { CouplingStepItem } from '../../../types/trainer';
 import {
   BilingualText,
   formatOptionLabel,
   formatPlaceholder,
   RuOnly,
-} from '../../common/BilingualText';
-import { FeedbackBanner, type FeedbackState } from '../../common/FeedbackBanner';
-import { MultiSelectTask } from '../../common/MultiSelectTask';
-import { TaskCard } from '../../common/TaskCard';
-import { ScrewCouplingDiagram } from '../../svg/ScrewCouplingDiagram';
-import { PageBanner, type WorkbookPageProps } from './PageBanner';
+} from '../../../components/common/BilingualText';
+import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
+import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
+import { TaskCard } from '../../../components/common/TaskCard';
+import { ScrewCouplingDiagram } from '../svg/ScrewCouplingDiagram';
+import { PageBanner } from '../../../components/common/PageBanner';
 
 function shuffleSteps(items: CouplingStepItem[]): CouplingStepItem[] {
   const copy = [...items];
@@ -33,13 +34,9 @@ function shuffleSteps(items: CouplingStepItem[]): CouplingStepItem[] {
   return copy;
 }
 
-export function Page7({
-  solvedTasks,
-  onTaskSolved,
-  onRecordMistake,
-  onClearMistake,
-  onShowToast,
-}: WorkbookPageProps) {
+export function Page7() {
+  const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
+    useWorkbookContext();
   const { isBilingual } = useLanguage();
 
   // Task 7.1: Screw coupling parts
