@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Flashcard } from '../../types/trainer';
+import { fisherYatesShuffle } from '../../utils/shuffle';
 import { BilingualText, RuOnly } from '../common/BilingualText';
 
 interface FlashcardsViewProps {
@@ -77,14 +78,7 @@ export function FlashcardsView({ moduleCode, flashcards, onShowToast }: Flashcar
 
   const handleShuffle = () => {
     setFlipped(false);
-    setCards((prev) => {
-      const copy = [...prev];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    });
+    setCards((prev) => fisherYatesShuffle(prev));
     setIndex(0);
     onShowToast('Karten gemischt', 'Карточки перемешаны', '🔀');
   };

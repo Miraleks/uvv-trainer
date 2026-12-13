@@ -3,7 +3,8 @@ import type { MistakeRecord } from '../types/trainer';
 
 export interface WorkbookContextValue {
   solvedTasks: Record<string, boolean>;
-  onTaskSolved: (taskId: string) => void;
+  onRecordCorrectAttempt: () => void;
+  onTaskSolved: (taskId: string, options?: { skipAttemptCount?: boolean }) => void;
   onRecordMistake: (mistake: MistakeRecord) => void;
   onClearMistake: (id: string) => void;
   onShowToast: (de: string, ru?: string, icon?: string) => void;

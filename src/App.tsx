@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { AccountModal, type AccountModalTab } from './components/account/AccountModal';
 import { ResetModal } from './components/common/ResetModal';
 import { Toast } from './components/common/Toast';
 import { Header } from './components/layout/Header';
@@ -13,6 +14,8 @@ import { TRAINING_MODULES } from './modules/registry';
 
 export function App() {
   const trainer = useTrainerState();
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [accountModalTab, setAccountModalTab] = useState<AccountModalTab>('stats');
 
   const languageContextValue = useMemo(
     () => ({
@@ -22,6 +25,15 @@ export function App() {
     }),
     [trainer.langMode, trainer.setLangMode]
   );
+
+  const handleOpenAccountModal = useCallback((tab: AccountModalTab) => {
+    setAccountModalTab(tab);
+    setIsAccountModalOpen(true);
+  }, []);
+
+  const handleCloseAccountModal = useCallback(() => {
+    setIsAccountModalOpen(false);
+  }, []);
 
   const handleMarkMistakeLearned = (id: string) => {
     trainer.clearMistake(id);
@@ -37,8 +49,10 @@ export function App() {
         progress={activeModule ? trainer.activeProgress : trainer.overallProgress}
         currentMode={trainer.currentMode}
         mistakesCount={trainer.mistakesCount}
+        syncStatus={trainer.syncStatus}
         onGoToHub={trainer.goToModuleHub}
         onSelectMode={trainer.setCurrentMode}
+        onOpenAccountModal={handleOpenAccountModal}
         onOpenResetModal={trainer.openResetModal}
       />
 
@@ -49,6 +63,7 @@ export function App() {
             moduleSummaries={trainer.moduleSummaries}
             overallProgress={trainer.overallProgress}
             onOpenModule={trainer.openModule}
+            onOpenStats={() => handleOpenAccountModal('stats')}
           />
         ) : (
           <>
@@ -59,6 +74,7 @@ export function App() {
                 solvedTasks={trainer.solvedTasks}
                 resetVersion={trainer.resetVersion}
                 onSelectPage={trainer.selectPage}
+                onRecordCorrectAttempt={trainer.recordCorrectAttempt}
                 onTaskSolved={trainer.recordTaskSolved}
                 onRecordMistake={trainer.recordMistake}
                 onClearMistake={trainer.clearMistake}
@@ -71,7 +87,9 @@ export function App() {
                 key={`${activeModule.id}-${trainer.resetVersion}`}
                 questions={activeModule.blitzQuestions}
                 pagesCount={activeModule.pagesMeta.length}
+                onRecordCorrectAttempt={trainer.recordCorrectAttempt}
                 onRecordMistake={trainer.recordMistake}
+                onRecordBlitzAttempt={trainer.recordBlitzAttempt}
                 onClearMistake={trainer.clearMistake}
                 onGoToMistakes={() => trainer.setCurrentMode('mistakes')}
               />
@@ -98,6 +116,23 @@ export function App() {
           </>
         )}
       </main>
+
+      <AccountModal
+        isOpen={isAccountModalOpen}
+        initialTab={accountModalTab}
+        modules={TRAINING_MODULES}
+        portalState={trainer.portalState}
+        moduleSummaries={trainer.moduleSummaries}
+        overallProgress={trainer.overallProgress}
+        syncStatus={trainer.syncStatus}
+        lastSyncedAt={trainer.lastSyncedAt}
+        syncError={trainer.syncError}
+        onSyncNow={trainer.syncNow}
+        onOpenModule={trainer.openModule}
+        onOpenModulePage={trainer.openModulePage}
+        onShowToast={trainer.showToast}
+        onClose={handleCloseAccountModal}
+      />
 
       <ResetModal
         isOpen={trainer.isResetModalOpen}

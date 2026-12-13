@@ -9,7 +9,8 @@ interface WorkbookViewProps {
   solvedTasks: Record<string, boolean>;
   resetVersion: number;
   onSelectPage: (pageNum: number) => void;
-  onTaskSolved: (taskId: string) => void;
+  onRecordCorrectAttempt: () => void;
+  onTaskSolved: (taskId: string, options?: { skipAttemptCount?: boolean }) => void;
   onRecordMistake: (mistake: MistakeRecord) => void;
   onClearMistake: (id: string) => void;
   onShowToast: (de: string, ru?: string, icon?: string) => void;
@@ -21,6 +22,7 @@ export function WorkbookView({
   solvedTasks,
   resetVersion,
   onSelectPage,
+  onRecordCorrectAttempt,
   onTaskSolved,
   onRecordMistake,
   onClearMistake,
@@ -32,12 +34,13 @@ export function WorkbookView({
   const workbookContextValue = useMemo(
     () => ({
       solvedTasks,
+      onRecordCorrectAttempt,
       onTaskSolved,
       onRecordMistake,
       onClearMistake,
       onShowToast,
     }),
-    [solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast]
+    [solvedTasks, onRecordCorrectAttempt, onTaskSolved, onRecordMistake, onClearMistake, onShowToast]
   );
 
   if (totalPages === 0) {

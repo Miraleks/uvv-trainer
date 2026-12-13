@@ -1,9 +1,12 @@
+import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import type {
+  CloudSyncStatus,
   ModuleProgressSummary,
   TrainerViewMode,
   TrainingModule,
 } from '../../types/trainer';
+import type { AccountModalTab } from '../account/AccountModal';
 import { BilingualText, RuOnly } from '../common/BilingualText';
 import { ModeTabs } from './ModeTabs';
 
@@ -12,8 +15,10 @@ interface HeaderProps {
   progress: ModuleProgressSummary;
   currentMode: TrainerViewMode;
   mistakesCount: number;
+  syncStatus: CloudSyncStatus;
   onGoToHub: () => void;
   onSelectMode: (mode: TrainerViewMode) => void;
+  onOpenAccountModal: (tab: AccountModalTab) => void;
   onOpenResetModal: () => void;
 }
 
@@ -22,11 +27,24 @@ export function Header({
   progress,
   currentMode,
   mistakesCount,
+  syncStatus,
   onGoToHub,
   onSelectMode,
+  onOpenAccountModal,
   onOpenResetModal,
 }: HeaderProps) {
   const { langMode, setLangMode } = useLanguage();
+  const { user } = useAuth();
+
+  const userInitial = (user?.email?.[0] ?? '').toUpperCase();
+  const syncDotClass =
+    syncStatus === 'synced'
+      ? 'bg-emerald-400'
+      : syncStatus === 'syncing'
+        ? 'bg-amber-400 animate-pulse'
+        : syncStatus === 'error'
+          ? 'bg-rose-400'
+          : 'bg-slate-400';
 
   return (
     <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-lg">
@@ -116,8 +134,13 @@ export function Header({
             </button>
           </div>
 
-          {/* Progress Indicator (Active Module or Overall Portal) */}
-          <div className="hidden md:flex items-center gap-2 bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-700">
+          {/* Progress Indicator (Clickable to open Statistics) */}
+          <button
+            type="button"
+            onClick={() => onOpenAccountModal('stats')}
+            title="Statistik anzeigen"
+            className="hidden md:flex items-center gap-2 bg-slate-800/90 hover:bg-slate-700/90 px-3 py-1.5 rounded-xl border border-slate-700 transition cursor-pointer"
+          >
             <span className="text-xs text-slate-400">
               <BilingualText de="Fortschritt" ru="Прогресс" />:
             </span>
@@ -130,7 +153,53 @@ export function Header({
             <span className="text-xs font-bold text-emerald-400">
               {progress.pct}% ({progress.done}/{progress.total})
             </span>
-          </div>
+          </button>
+
+          {/* Account & Statistics Button */}
+          <button
+            type="button"
+            onClick={() => onOpenAccountModal(user ? 'stats' : 'account')}
+            title="Konto & Statistik"
+            className={`px-2.5 sm:px-3 py-1.5 rounded-xl border transition text-xs font-bold flex items-center gap-2 cursor-pointer ${
+              user
+                ? 'bg-slate-800 hover:bg-slate-700 text-white border-amber-400/50'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border-slate-700'
+            }`}
+          >
+            {user ? (
+              <>
+                <span className="relative w-5 h-5 rounded-md bg-amber-400 text-slate-950 font-extrabold text-[11px] flex items-center justify-center shrink-0">
+                  {userInitial}
+                  <span
+                    className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ring-2 ring-slate-900 ${syncDotClass}`}
+                  />
+                </span>
+                <span className="hidden lg:inline max-w-[140px] truncate">{user.email}</span>
+                <span className="lg:hidden">
+                  <BilingualText de="Konto" ru="Аккаунт" />
+                </span>
+              </>
+            ) : (
+              <>
+                <svg
+                  className="w-4 h-4 text-amber-400 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  />
+                </svg>
+                <span>
+                  <BilingualText de="Konto" ru="Аккаунт" />
+                </span>
+              </>
+            )}
+          </button>
 
           {/* Per-Module Reset Button (shown only inside an active module) */}
           {activeModule && (

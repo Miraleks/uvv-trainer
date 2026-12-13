@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import type { BlitzOption, BlitzQuestion, MistakeRecord } from '../../types/trainer';
+import type {
+  BlitzOption,
+  BlitzQuestion,
+  BlitzTestAttempt,
+  MistakeRecord,
+} from '../../types/trainer';
+import { fisherYatesShuffle } from '../../utils/shuffle';
 import { BilingualText, RuOnly } from '../common/BilingualText';
 import { FeedbackBanner, type FeedbackState } from '../common/FeedbackBanner';
 
@@ -20,18 +26,11 @@ interface BlitzSessionState {
 interface BlitzTestViewProps {
   questions: BlitzQuestion[];
   pagesCount: number;
+  onRecordCorrectAttempt: () => void;
   onRecordMistake: (mistake: MistakeRecord) => void;
+  onRecordBlitzAttempt: (attempt: Omit<BlitzTestAttempt, 'id' | 'timestamp'>) => void;
   onClearMistake: (id: string) => void;
   onGoToMistakes: () => void;
-}
-
-function shuffleArray<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
 }
 
 const INITIAL_SESSION: BlitzSessionState = {
@@ -47,7 +46,9 @@ const INITIAL_SESSION: BlitzSessionState = {
 export function BlitzTestView({
   questions,
   pagesCount,
+  onRecordCorrectAttempt,
   onRecordMistake,
+  onRecordBlitzAttempt,
   onClearMistake,
   onGoToMistakes,
 }: BlitzTestViewProps) {
@@ -72,11 +73,11 @@ export function BlitzTestView({
   }
 
   const startBlitzTest = () => {
-    const picked: ShuffledBlitzQuestion[] = shuffleArray(questions)
+    const picked: ShuffledBlitzQuestion[] = fisherYatesShuffle(questions)
       .slice(0, testLength)
       .map((q) => ({
         ...q,
-        shuffledOptions: shuffleArray(q.options),
+        shuffledOptions: fisherYatesShuffle(q.options),
       }));
 
     setSession({
@@ -95,9 +96,25 @@ export function BlitzTestView({
 
     const currentQ = session.questions[session.index];
     const chosen = currentQ.shuffledOptions[optIndex];
+    const isLastQuestion = session.index + 1 >= session.questions.length;
 
     if (chosen.correct) {
+      const nextScore = session.score + 1;
       onClearMistake(currentQ.id);
+      onRecordCorrectAttempt();
+
+      if (isLastQuestion) {
+        const total = session.questions.length;
+        const pct = Math.round((nextScore / total) * 100);
+        onRecordBlitzAttempt({
+          score: nextScore,
+          total,
+          pct,
+          criticalErrors: session.criticalErrors,
+          passed: pct >= 80 && session.criticalErrors === 0,
+        });
+      }
+
       setSession((prev) => ({
         ...prev,
         score: prev.score + 1,
@@ -109,6 +126,9 @@ export function BlitzTestView({
         },
       }));
     } else {
+      const nextCriticalErrors = currentQ.isBetriebsgefahr
+        ? session.criticalErrors + 1
+        : session.criticalErrors;
       const rightOpt = currentQ.options.find((opt) => opt.correct);
       onRecordMistake({
         id: currentQ.id,
@@ -122,11 +142,21 @@ export function BlitzTestView({
         isBetriebsgefahr: currentQ.isBetriebsgefahr,
       });
 
+      if (isLastQuestion) {
+        const total = session.questions.length;
+        const pct = Math.round((session.score / total) * 100);
+        onRecordBlitzAttempt({
+          score: session.score,
+          total,
+          pct,
+          criticalErrors: nextCriticalErrors,
+          passed: pct >= 80 && nextCriticalErrors === 0,
+        });
+      }
+
       setSession((prev) => ({
         ...prev,
-        criticalErrors: currentQ.isBetriebsgefahr
-          ? prev.criticalErrors + 1
-          : prev.criticalErrors,
+        criticalErrors: nextCriticalErrors,
         selectedOptionIndex: optIndex,
         feedback: {
           status: 'error',

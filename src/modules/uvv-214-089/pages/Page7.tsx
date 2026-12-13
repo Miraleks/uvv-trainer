@@ -11,22 +11,19 @@ import {
 import type { CouplingStepItem } from '../../../types/trainer';
 import {
   BilingualText,
-  formatOptionLabel,
   formatPlaceholder,
   RuOnly,
 } from '../../../components/common/BilingualText';
 import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
 import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
-import { TaskCard } from '../../../components/common/TaskCard';
-import { ScrewCouplingDiagram } from '../svg/ScrewCouplingDiagram';
 import { PageBanner } from '../../../components/common/PageBanner';
+import { ShuffledSelect } from '../../../components/common/ShuffledSelect';
+import { TaskCard } from '../../../components/common/TaskCard';
+import { fisherYatesShuffle } from '../../../utils/shuffle';
+import { ScrewCouplingDiagram } from '../svg/ScrewCouplingDiagram';
 
 function shuffleSteps(items: CouplingStepItem[]): CouplingStepItem[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
+  const copy = fisherYatesShuffle(items);
   // Ensure the shuffled list does not accidentally start already solved
   if (copy.every((item, idx) => item.id === items[idx].id) && copy.length > 1) {
     [copy[0], copy[1]] = [copy[1], copy[0]];
@@ -188,8 +185,8 @@ export function Page7() {
                     <RuOnly className="text-slate-500 font-normal"> — {pt.hintRu}</RuOnly>
                   </span>
                 </div>
-                <select
-                  ref={(el) => {
+                <ShuffledSelect
+                  selectRef={(el) => {
                     selectRefs.current[pt.num] = el;
                   }}
                   value={val}
@@ -198,17 +195,10 @@ export function Page7() {
                   onChange={(e) =>
                     setPartAnswers((prev) => ({ ...prev, [pt.id]: e.target.value }))
                   }
+                  options={P7_PART_OPTIONS}
+                  placeholder={formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите деталь')}
                   className={`w-full px-2.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-900 ${selectBorder}`}
-                >
-                  <option value="">
-                    {formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите деталь')}
-                  </option>
-                  {P7_PART_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {formatOptionLabel(isBilingual, opt)}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
             );
           })}

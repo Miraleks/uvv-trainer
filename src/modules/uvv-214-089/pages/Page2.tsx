@@ -11,14 +11,14 @@ import {
 } from '../workbookQuestions';
 import {
   BilingualText,
-  formatOptionLabel,
   formatPlaceholder,
   RuOnly,
 } from '../../../components/common/BilingualText';
 import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
 import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
-import { TaskCard } from '../../../components/common/TaskCard';
 import { PageBanner } from '../../../components/common/PageBanner';
+import { ShuffledSelect } from '../../../components/common/ShuffledSelect';
+import { TaskCard } from '../../../components/common/TaskCard';
 
 export function Page2() {
   const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
@@ -129,20 +129,13 @@ export function Page2() {
             a) Von wem wird die PSA zur Verfügung gestellt?
             <RuOnly className="font-normal text-slate-500"> (Кто предоставляет СИЗ?)</RuOnly>
           </label>
-          <select
+          <ShuffledSelect
             value={psaProvider}
             onChange={(e) => setPsaProvider(e.target.value)}
+            options={P2_PSA_PROVIDER_OPTIONS}
+            placeholder={formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите правильный ответ')}
             className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold text-slate-900"
-          >
-            <option value="">
-              {formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите правильный ответ')}
-            </option>
-            {P2_PSA_PROVIDER_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {formatOptionLabel(isBilingual, opt)}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
         <div className="space-y-2">
@@ -199,36 +192,26 @@ export function Page2() {
             <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
               <BilingualText de="1) Arbeitsunfall?" ru="Правовая оценка" separator=" " />
             </label>
-            <select
+            <ShuffledSelect
               value={accType}
               onChange={(e) => setAccType(e.target.value)}
+              options={P2_ACCIDENT_TYPE_OPTIONS}
+              placeholder={formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите')}
               className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold"
-            >
-              <option value="">{formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите')}</option>
-              {P2_ACCIDENT_TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.de}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div>
             <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
               <BilingualText de="2) Dokumentation & Arzt" ru="К кому обратиться" />
             </label>
-            <select
+            <ShuffledSelect
               value={accDoc}
               onChange={(e) => setAccDoc(e.target.value)}
+              options={P2_ACCIDENT_DOC_OPTIONS}
+              placeholder={formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите')}
               className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold"
-            >
-              <option value="">{formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите')}</option>
-              {P2_ACCIDENT_DOC_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.de}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         </div>
 

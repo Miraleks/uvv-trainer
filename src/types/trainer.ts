@@ -178,16 +178,49 @@ export interface TrainingModule {
   renderWorkbookPage: (pageNum: number) => ReactNode;
 }
 
+export interface BlitzTestAttempt {
+  id: string;
+  timestamp: number;
+  score: number;
+  total: number;
+  pct: number;
+  criticalErrors: number;
+  passed: boolean;
+}
+
+export interface AnswerAttemptStats {
+  totalChecks: number;
+  correctChecks: number;
+  incorrectChecks: number;
+}
+
+export interface MistakeFrequencyEntry {
+  id: string;
+  page: number;
+  titleDe: string;
+  promptDe: string;
+  promptRu?: string;
+  isBetriebsgefahr: boolean;
+  count: number;
+  lastOccurredAt: number;
+}
+
 export interface ModuleProgressState {
   selectedPage: number;
   solvedTasks: Record<string, boolean>;
   mistakes: Record<string, MistakeRecord>;
+  stats: AnswerAttemptStats;
+  blitzHistory: BlitzTestAttempt[];
+  mistakeCounts: Record<string, MistakeFrequencyEntry>;
 }
 
 export interface PersistedPortalState {
   langMode: LanguageMode;
   modules: Record<string, ModuleProgressState>;
+  updatedAt: number;
 }
+
+export type CloudSyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';
 
 export interface ModuleProgressSummary {
   done: number;

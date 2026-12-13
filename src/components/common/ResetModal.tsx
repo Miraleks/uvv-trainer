@@ -61,11 +61,11 @@ export function ResetModal({
         </div>
 
         <p className="text-sm text-slate-600">
-          Alle gelösten Aufgaben und gespeicherten Fehler in diesem Modul werden gelöscht. Andere
-          Module und Ihre Spracheinstellung bleiben unverändert.
+          Alle gelösten Aufgaben, Statistiken und gespeicherten Fehler in diesem Modul werden
+          gelöscht. Andere Module und Ihre Spracheinstellung bleiben unverändert.
           <RuOnly className="block mt-1">
-            Все выполненные задания и список ошибок только в этом модуле будут очищены. Прогресс в
-            других модулях и выбранный язык сохранятся.
+            Все выполненные задания, статистика и список ошибок только в этом модуле будут очищены.
+            Прогресс в других модулях и выбранный язык сохранятся.
           </RuOnly>
         </p>
 

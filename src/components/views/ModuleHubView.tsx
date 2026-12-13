@@ -10,6 +10,7 @@ interface ModuleHubViewProps {
   moduleSummaries: Record<string, ModuleProgressSummary>;
   overallProgress: ModuleProgressSummary;
   onOpenModule: (moduleId: string, initialMode?: TrainerViewMode) => void;
+  onOpenStats: () => void;
 }
 
 export function ModuleHubView({
@@ -17,6 +18,7 @@ export function ModuleHubView({
   moduleSummaries,
   overallProgress,
   onOpenModule,
+  onOpenStats,
 }: ModuleHubViewProps) {
   const activeCount = modules.filter((m) => m.status !== 'coming_soon').length;
 
@@ -88,6 +90,14 @@ export function ModuleHubView({
                 />
               </span>
             </div>
+            <button
+              type="button"
+              onClick={onOpenStats}
+              className="w-full mt-1 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>📊</span>
+              <BilingualText de="Statistik & Konto" ru="Статистика и аккаунт" />
+            </button>
           </div>
         </div>
       </div>

@@ -10,19 +10,25 @@ import {
 } from '../workbookQuestions';
 import {
   BilingualText,
-  formatOptionLabel,
   formatPlaceholder,
   RuOnly,
 } from '../../../components/common/BilingualText';
 import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
 import { JaNeinSection } from '../../../components/common/JaNeinSection';
 import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
-import { TaskCard } from '../../../components/common/TaskCard';
 import { PageBanner } from '../../../components/common/PageBanner';
+import { ShuffledSelect } from '../../../components/common/ShuffledSelect';
+import { TaskCard } from '../../../components/common/TaskCard';
 
 export function Page5() {
-  const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
-    useWorkbookContext();
+  const {
+    solvedTasks,
+    onRecordCorrectAttempt,
+    onTaskSolved,
+    onRecordMistake,
+    onClearMistake,
+    onShowToast,
+  } = useWorkbookContext();
   const { isBilingual } = useLanguage();
   const [distSide, setDistSide] = useState('');
   const [distBetween, setDistBetween] = useState('');
@@ -89,18 +95,13 @@ export function Page5() {
                 (Дистанция при переходе пути рядом со стоящим составом)
               </RuOnly>
             </label>
-            <select
+            <ShuffledSelect
               value={distSide}
               onChange={(e) => setDistSide(e.target.value)}
+              options={P5_DIST_SIDE_OPTIONS}
+              placeholder={placeholder}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold"
-            >
-              <option value="">{placeholder}</option>
-              {P5_DIST_SIDE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {formatOptionLabel(isBilingual, opt)}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
@@ -110,18 +111,13 @@ export function Page5() {
                 (Зазор между двумя стоящими вагонами для прохода в полный рост)
               </RuOnly>
             </label>
-            <select
+            <ShuffledSelect
               value={distBetween}
               onChange={(e) => setDistBetween(e.target.value)}
+              options={P5_DIST_BETWEEN_OPTIONS}
+              placeholder={placeholder}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold"
-            >
-              <option value="">{placeholder}</option>
-              {P5_DIST_BETWEEN_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {formatOptionLabel(isBilingual, opt)}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         </div>
 
@@ -143,6 +139,7 @@ export function Page5() {
         titleRu="Внимание на ловушку про 1 м и правила перехода через состав!"
         items={P5_JA_NEIN}
         isSolved={Boolean(solvedTasks.p5_t3)}
+        onRecordCorrectAttempt={onRecordCorrectAttempt}
         onTaskSolved={onTaskSolved}
         onRecordMistake={onRecordMistake}
         onClearMistake={onClearMistake}

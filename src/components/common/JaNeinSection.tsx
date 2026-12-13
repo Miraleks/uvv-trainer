@@ -11,7 +11,8 @@ interface JaNeinSectionProps {
   titleRu: string;
   items: JaNeinQuestion[];
   isSolved: boolean;
-  onTaskSolved: (taskId: string) => void;
+  onRecordCorrectAttempt?: () => void;
+  onTaskSolved: (taskId: string, options?: { skipAttemptCount?: boolean }) => void;
   onRecordMistake: (mistake: MistakeRecord) => void;
   onClearMistake: (id: string) => void;
   onShowToast: (de: string, ru?: string, icon?: string) => void;
@@ -30,6 +31,7 @@ export function JaNeinSection({
   titleRu,
   items,
   isSolved,
+  onRecordCorrectAttempt,
   onTaskSolved,
   onRecordMistake,
   onClearMistake,
@@ -70,6 +72,7 @@ export function JaNeinSection({
           ru: item.expRu,
         };
         onClearMistake(item.id);
+        onRecordCorrectAttempt?.();
       } else {
         nextFeedback[item.id] = {
           status: 'error',
@@ -108,7 +111,7 @@ export function JaNeinSection({
         de: `Sehr gut! Alle ${correctCount}/${items.length} richtig.`,
         ru: `Отлично! Все ${correctCount}/${items.length} верно.`,
       });
-      onTaskSolved(taskId);
+      onTaskSolved(taskId, { skipAttemptCount: Boolean(onRecordCorrectAttempt) });
       onShowToast('Aufgabe fehlerfrei gelöst!', 'Задание выполнено!');
     } else {
       setSummary({

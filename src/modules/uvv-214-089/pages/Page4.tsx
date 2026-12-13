@@ -10,13 +10,13 @@ import {
 } from '../workbookQuestions';
 import {
   BilingualText,
-  formatOptionLabel,
   formatPlaceholder,
 } from '../../../components/common/BilingualText';
 import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
+import { PageBanner } from '../../../components/common/PageBanner';
+import { ShuffledSelect } from '../../../components/common/ShuffledSelect';
 import { TaskCard } from '../../../components/common/TaskCard';
 import { PictoIcon } from '../svg/PictoIcons';
-import { PageBanner } from '../../../components/common/PageBanner';
 
 export function Page4() {
   const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
@@ -137,26 +137,23 @@ export function Page4() {
                   </span>
                 </div>
                 <div className="flex-1 w-full">
-                  <select
+                  <ShuffledSelect
                     value={val}
                     onChange={(e) =>
                       setPictoAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))
                     }
+                    options={P4_PICTO_OPTIONS}
+                    placeholder={formatPlaceholder(
+                      isBilingual,
+                      '-- Wählen --',
+                      'Выберите значение знака'
+                    )}
                     className={getSelectValidationClass(
                       pictoChecked,
                       isRight,
                       'w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-900'
                     )}
-                  >
-                    <option value="">
-                      {formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите значение знака')}
-                    </option>
-                    {P4_PICTO_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {formatOptionLabel(isBilingual, opt)}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
               </div>
             );
@@ -191,26 +188,19 @@ export function Page4() {
                 <div className={`px-3 py-1.5 rounded-lg ${item.colorClass} font-bold text-xs inline-block`}>
                   <BilingualText de={item.nameDe} ru={`(${item.nameRu})`} separator=" " />
                 </div>
-                <select
+                <ShuffledSelect
                   value={val}
                   onChange={(e) =>
                     setColorAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))
                   }
+                  options={P4_COLOR_OPTIONS}
+                  placeholder={formatPlaceholder(isBilingual, '-- Wählen --', 'Назначение цвета')}
                   className={getSelectValidationClass(
                     colorChecked,
                     isRight,
                     'w-full px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-900'
                   )}
-                >
-                  <option value="">
-                    {formatPlaceholder(isBilingual, '-- Wählen --', 'Назначение цвета')}
-                  </option>
-                  {P4_COLOR_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {formatOptionLabel(isBilingual, opt)}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
             );
           })}

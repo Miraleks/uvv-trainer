@@ -10,8 +10,9 @@ import {
 import { BilingualText, formatPlaceholder, RuOnly } from '../../../components/common/BilingualText';
 import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
 import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
-import { TaskCard } from '../../../components/common/TaskCard';
 import { PageBanner } from '../../../components/common/PageBanner';
+import { ShuffledSelect } from '../../../components/common/ShuffledSelect';
+import { TaskCard } from '../../../components/common/TaskCard';
 
 export function Page8() {
   const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
@@ -105,20 +106,13 @@ export function Page8() {
         subtitleRu="Вы получили удар током от неисправной розетки, но после короткого испуга чувствуете себя отлично. Достаточно ли записи в журнале?"
         isSolved={Boolean(solvedTasks.p8_t1)}
       >
-        <select
+        <ShuffledSelect
           value={shockVal}
           onChange={(e) => setShockVal(e.target.value)}
+          options={P8_SHOCK_OPTIONS}
+          placeholder={formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите правильный ответ')}
           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold"
-        >
-          <option value="">
-            {formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите правильный ответ')}
-          </option>
-          {P8_SHOCK_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.de}
-            </option>
-          ))}
-        </select>
+        />
 
         <FeedbackBanner feedback={shockFeedback} />
 
@@ -155,22 +149,15 @@ export function Page8() {
                   {item.labelDe}
                   <RuOnly> {item.labelRu}</RuOnly>:
                 </label>
-                <select
+                <ShuffledSelect
                   value={val}
                   onChange={(e) =>
                     setDistAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))
                   }
+                  options={item.options}
+                  placeholder={formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите')}
                   className={`w-full px-3 py-2 rounded-lg text-sm font-bold ${borderClass}`}
-                >
-                  <option value="">
-                    {formatPlaceholder(isBilingual, '-- Wählen --', 'Выберите')}
-                  </option>
-                  {item.options.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
             );
           })}

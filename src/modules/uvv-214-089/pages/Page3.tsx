@@ -11,12 +11,19 @@ import {
 import { BilingualText, formatPlaceholder, RuOnly } from '../../../components/common/BilingualText';
 import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
 import { JaNeinSection } from '../../../components/common/JaNeinSection';
-import { TaskCard } from '../../../components/common/TaskCard';
 import { PageBanner } from '../../../components/common/PageBanner';
+import { ShuffledSelect } from '../../../components/common/ShuffledSelect';
+import { TaskCard } from '../../../components/common/TaskCard';
 
 export function Page3() {
-  const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
-    useWorkbookContext();
+  const {
+    solvedTasks,
+    onRecordCorrectAttempt,
+    onTaskSolved,
+    onRecordMistake,
+    onClearMistake,
+    onShowToast,
+  } = useWorkbookContext();
   const { isBilingual } = useLanguage();
   const [ansA, setAnsA] = useState('');
   const [ansB, setAnsB] = useState('');
@@ -70,6 +77,7 @@ export function Page3() {
         titleRu="Отметьте верные и неверные утверждения по первой помощи и пожарной безопасности"
         items={P3_JA_NEIN}
         isSolved={Boolean(solvedTasks.p3_t1)}
+        onRecordCorrectAttempt={onRecordCorrectAttempt}
         onTaskSolved={onTaskSolved}
         onRecordMistake={onRecordMistake}
         onClearMistake={onClearMistake}
@@ -87,18 +95,13 @@ export function Page3() {
               a) Was ist ein Großzettel (Placard)?
               <RuOnly className="font-normal text-slate-500"> (Что такое Großzettel?)</RuOnly>
             </label>
-            <select
+            <ShuffledSelect
               value={ansA}
               onChange={(e) => setAnsA(e.target.value)}
+              options={P3_GEFAHRGUT_A_OPTIONS}
+              placeholder={placeholder}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold"
-            >
-              <option value="">{placeholder}</option>
-              {P3_GEFAHRGUT_A_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.de}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div>
@@ -106,18 +109,13 @@ export function Page3() {
               b) In welche Richtung verlassen Sie den Gefahrenbereich?
               <RuOnly className="font-normal text-slate-500"> (В каком направлении уходить?)</RuOnly>
             </label>
-            <select
+            <ShuffledSelect
               value={ansB}
               onChange={(e) => setAnsB(e.target.value)}
+              options={P3_GEFAHRGUT_B_OPTIONS}
+              placeholder={placeholder}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold"
-            >
-              <option value="">{placeholder}</option>
-              {P3_GEFAHRGUT_B_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.de}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div>
@@ -125,18 +123,13 @@ export function Page3() {
               c) Wem melden Sie Unregelmäßigkeiten an Gefahrguttransporten unverzüglich?
               <RuOnly className="font-normal text-slate-500"> (Кому немедленно доложить?)</RuOnly>
             </label>
-            <select
+            <ShuffledSelect
               value={ansC}
               onChange={(e) => setAnsC(e.target.value)}
+              options={P3_GEFAHRGUT_C_OPTIONS}
+              placeholder={placeholder}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold"
-            >
-              <option value="">{placeholder}</option>
-              {P3_GEFAHRGUT_C_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.de}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         </div>
 

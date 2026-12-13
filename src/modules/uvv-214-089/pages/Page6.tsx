@@ -9,14 +9,14 @@ import {
 } from '../workbookQuestions';
 import {
   BilingualText,
-  formatOptionLabel,
   formatPlaceholder,
 } from '../../../components/common/BilingualText';
 import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
 import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
+import { PageBanner } from '../../../components/common/PageBanner';
+import { ShuffledSelect } from '../../../components/common/ShuffledSelect';
 import { TaskCard } from '../../../components/common/TaskCard';
 import { TrackStripe } from '../svg/TrackStripes';
-import { PageBanner } from '../../../components/common/PageBanner';
 
 export function Page6() {
   const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
@@ -99,26 +99,19 @@ export function Page6() {
                 <TrackStripe type={st.svg} />
                 <div className="flex-1 w-full space-y-1">
                   <span className="text-xs font-bold text-slate-700">{st.labelDe}</span>
-                  <select
+                  <ShuffledSelect
                     value={val}
                     onChange={(e) =>
                       setStripeAnswers((prev) => ({ ...prev, [st.id]: e.target.value }))
                     }
+                    options={P6_STRIPE_OPTIONS}
+                    placeholder={formatPlaceholder(
+                      isBilingual,
+                      '-- Wählen --',
+                      'Выберите значение маркировки'
+                    )}
                     className={`w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 ${borderClass}`}
-                  >
-                    <option value="">
-                      {formatPlaceholder(
-                        isBilingual,
-                        '-- Wählen --',
-                        'Выберите значение маркировки'
-                      )}
-                    </option>
-                    {P6_STRIPE_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {formatOptionLabel(isBilingual, opt)}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
               </div>
             );

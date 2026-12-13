@@ -11,12 +11,19 @@ import { BilingualText, formatPlaceholder, RuOnly } from '../../../components/co
 import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
 import { JaNeinSection } from '../../../components/common/JaNeinSection';
 import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
-import { TaskCard } from '../../../components/common/TaskCard';
 import { PageBanner } from '../../../components/common/PageBanner';
+import { ShuffledSelect } from '../../../components/common/ShuffledSelect';
+import { TaskCard } from '../../../components/common/TaskCard';
 
 export function Page1() {
-  const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
-    useWorkbookContext();
+  const {
+    solvedTasks,
+    onRecordCorrectAttempt,
+    onTaskSolved,
+    onRecordMistake,
+    onClearMistake,
+    onShowToast,
+  } = useWorkbookContext();
   const { isBilingual } = useLanguage();
   const [gaps, setGaps] = useState({ gap1: '', gap2: '', gap3: '', gap4: '' });
   const [gapFeedback, setGapFeedback] = useState<FeedbackState | null>(null);
@@ -74,6 +81,7 @@ export function Page1() {
         titleRu="Отметьте верные и неверные утверждения о годности к службе"
         items={P1_JA_NEIN}
         isSolved={Boolean(solvedTasks.p1_t1)}
+        onRecordCorrectAttempt={onRecordCorrectAttempt}
         onTaskSolved={onTaskSolved}
         onRecordMistake={onRecordMistake}
         onClearMistake={onClearMistake}
@@ -96,57 +104,37 @@ export function Page1() {
       >
         <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base leading-loose text-slate-900 font-medium">
           „Als Mitarbeiter im Bahnbetrieb sind Sie
-          <select
+          <ShuffledSelect
             value={gaps.gap1}
             onChange={(e) => setGaps((prev) => ({ ...prev, gap1: e.target.value }))}
+            options={P1_GAP_FILLS.gap1.options}
+            placeholder={gapPlaceholder}
             className="mx-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold text-slate-900"
-          >
-            <option value="">{gapPlaceholder}</option>
-            {P1_GAP_FILLS.gap1.options.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          />
           , an der Verhütung von
-          <select
+          <ShuffledSelect
             value={gaps.gap2}
             onChange={(e) => setGaps((prev) => ({ ...prev, gap2: e.target.value }))}
+            options={P1_GAP_FILLS.gap2.options}
+            placeholder={gapPlaceholder}
             className="mx-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold text-slate-900"
-          >
-            <option value="">{gapPlaceholder}</option>
-            {P1_GAP_FILLS.gap2.options.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>{' '}
+          />{' '}
           mitzuwirken und müssen, wenn nötig,
-          <select
+          <ShuffledSelect
             value={gaps.gap3}
             onChange={(e) => setGaps((prev) => ({ ...prev, gap3: e.target.value }))}
+            options={P1_GAP_FILLS.gap3.options}
+            placeholder={gapPlaceholder}
             className="mx-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold text-slate-900"
-          >
-            <option value="">{gapPlaceholder}</option>
-            {P1_GAP_FILLS.gap3.options.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>{' '}
+          />{' '}
           leisten sowie Gefahren
-          <select
+          <ShuffledSelect
             value={gaps.gap4}
             onChange={(e) => setGaps((prev) => ({ ...prev, gap4: e.target.value }))}
+            options={P1_GAP_FILLS.gap4.options}
+            placeholder={gapPlaceholder}
             className="mx-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold text-slate-900"
-          >
-            <option value="">{gapPlaceholder}</option>
-            {P1_GAP_FILLS.gap4.options.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          />
           .“
         </div>
 

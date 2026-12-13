@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createDefaultModuleProgress, MAX_BLITZ_HISTORY } from '../lib/portalStateUtils';
 import {
   getModuleById,
   getModuleTaskIds,
   TRAINING_MODULES,
 } from '../modules/registry';
 import type {
+  BlitzTestAttempt,
   LanguageMode,
   MistakeRecord,
   ModuleProgressState,
@@ -30,7 +32,8 @@ function computeModuleSummary(
 }
 
 export function useTrainerState() {
-  const { portalState, updatePortalState } = useTrainerStorage();
+  const { portalState, updatePortalState, syncStatus, lastSyncedAt, syncError, syncNow } =
+    useTrainerStorage();
 
   // `null` renders the Module Hub overview screen
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
@@ -81,6 +84,29 @@ export function useTrainerState() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const openModulePage = useCallback(
+    (moduleId: string, pageNum: number) => {
+      const target = getModuleById(moduleId);
+      if (!target || target.status === 'coming_soon') return;
+      const maxPage = Math.max(1, target.pagesMeta.length);
+      const clamped = Math.min(maxPage, Math.max(1, pageNum));
+      setActiveModuleId(moduleId);
+      setCurrentMode('workbook');
+      updatePortalState((prev) => {
+        const current = prev.modules[moduleId] ?? createDefaultModuleProgress();
+        return {
+          ...prev,
+          modules: {
+            ...prev.modules,
+            [moduleId]: { ...current, selectedPage: clamped },
+          },
+        };
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [updatePortalState]
+  );
+
   const goToModuleHub = useCallback(() => {
     setActiveModuleId(null);
     setIsResetModalOpen(false);
@@ -88,18 +114,24 @@ export function useTrainerState() {
   }, []);
 
   const updateActiveModuleProgress = useCallback(
-    (updater: (current: ModuleProgressState) => ModuleProgressState) => {
+    (
+      updater: (current: ModuleProgressState) => ModuleProgressState,
+      options?: { immediateSync?: boolean }
+    ) => {
       if (!activeModuleId) return;
-      updatePortalState((prev) => {
-        const current = prev.modules[activeModuleId] ?? DEFAULT_MODULE_PROGRESS;
-        return {
-          ...prev,
-          modules: {
-            ...prev.modules,
-            [activeModuleId]: updater(current),
-          },
-        };
-      });
+      updatePortalState(
+        (prev) => {
+          const current = prev.modules[activeModuleId] ?? createDefaultModuleProgress();
+          return {
+            ...prev,
+            modules: {
+              ...prev.modules,
+              [activeModuleId]: updater(current),
+            },
+          };
+        },
+        options
+      );
     },
     [activeModuleId, updatePortalState]
   );
@@ -114,11 +146,29 @@ export function useTrainerState() {
     [activeModule, updateActiveModuleProgress]
   );
 
+  const recordCorrectAttempt = useCallback(() => {
+    updateActiveModuleProgress((current) => ({
+      ...current,
+      stats: {
+        totalChecks: current.stats.totalChecks + 1,
+        correctChecks: current.stats.correctChecks + 1,
+        incorrectChecks: current.stats.incorrectChecks,
+      },
+    }));
+  }, [updateActiveModuleProgress]);
+
   const recordTaskSolved = useCallback(
-    (taskId: string) => {
+    (taskId: string, options?: { skipAttemptCount?: boolean }) => {
       updateActiveModuleProgress((current) => ({
         ...current,
         solvedTasks: { ...current.solvedTasks, [taskId]: true },
+        stats: options?.skipAttemptCount
+          ? current.stats
+          : {
+              totalChecks: current.stats.totalChecks + 1,
+              correctChecks: current.stats.correctChecks + 1,
+              incorrectChecks: current.stats.incorrectChecks,
+            },
       }));
     },
     [updateActiveModuleProgress]
@@ -126,10 +176,51 @@ export function useTrainerState() {
 
   const recordMistake = useCallback(
     (item: MistakeRecord) => {
-      updateActiveModuleProgress((current) => ({
-        ...current,
-        mistakes: { ...current.mistakes, [item.id]: item },
-      }));
+      const now = Date.now();
+      updateActiveModuleProgress((current) => {
+        const prevFreq = current.mistakeCounts[item.id];
+        return {
+          ...current,
+          mistakes: { ...current.mistakes, [item.id]: item },
+          stats: {
+            totalChecks: current.stats.totalChecks + 1,
+            correctChecks: current.stats.correctChecks,
+            incorrectChecks: current.stats.incorrectChecks + 1,
+          },
+          mistakeCounts: {
+            ...current.mistakeCounts,
+            [item.id]: {
+              id: item.id,
+              page: item.page,
+              titleDe: item.titleDe,
+              promptDe: item.promptDe,
+              ...(item.promptRu ? { promptRu: item.promptRu } : {}),
+              isBetriebsgefahr: item.isBetriebsgefahr,
+              count: (prevFreq?.count ?? 0) + 1,
+              lastOccurredAt: now,
+            },
+          },
+        };
+      });
+    },
+    [updateActiveModuleProgress]
+  );
+
+  const recordBlitzAttempt = useCallback(
+    (attempt: Omit<BlitzTestAttempt, 'id' | 'timestamp'>) => {
+      const now = Date.now();
+      const entry: BlitzTestAttempt = {
+        ...attempt,
+        id: `lzk_${now}_${Math.random().toString(36).slice(2, 7)}`,
+        timestamp: now,
+      };
+      updateActiveModuleProgress(
+        (current) => ({
+          ...current,
+          blitzHistory: [entry, ...current.blitzHistory].slice(0, MAX_BLITZ_HISTORY),
+        }),
+        { immediateSync: true }
+      );
     },
     [updateActiveModuleProgress]
   );
@@ -147,18 +238,22 @@ export function useTrainerState() {
   );
 
   const clearAllMistakes = useCallback(() => {
-    updateActiveModuleProgress((current) => ({ ...current, mistakes: {} }));
+    updateActiveModuleProgress((current) => ({ ...current, mistakes: {} }), {
+      immediateSync: true,
+    });
     showToast('Liste geleert', 'Список ошибок очищен');
   }, [showToast, updateActiveModuleProgress]);
 
   const confirmResetProgress = useCallback(() => {
     // Reset only the currently active module; preserve global langMode and other modules
     if (!activeModuleId) return;
-    updateActiveModuleProgress((current) => ({
-      ...current,
-      solvedTasks: {},
-      mistakes: {},
-    }));
+    updateActiveModuleProgress(
+      (current) => ({
+        ...createDefaultModuleProgress(),
+        selectedPage: current.selectedPage,
+      }),
+      { immediateSync: true }
+    );
     setResetVersion((v) => v + 1);
     setIsResetModalOpen(false);
     showToast('Modul-Fortschritt zurückgesetzt', 'Прогресс модуля сброшен', '🔄');
@@ -214,6 +309,7 @@ export function useTrainerState() {
   }, [activeModule, activeModuleProgress.selectedPage]);
 
   return {
+    portalState,
     langMode: portalState.langMode,
     activeModuleId,
     activeModule,
@@ -229,13 +325,20 @@ export function useTrainerState() {
     toast,
     isResetModalOpen,
     resetVersion,
+    syncStatus,
+    lastSyncedAt,
+    syncError,
+    syncNow,
     setCurrentMode,
     setLangMode,
     openModule,
+    openModulePage,
     goToModuleHub,
     selectPage,
+    recordCorrectAttempt,
     recordTaskSolved,
     recordMistake,
+    recordBlitzAttempt,
     clearMistake,
     clearAllMistakes,
     showToast,

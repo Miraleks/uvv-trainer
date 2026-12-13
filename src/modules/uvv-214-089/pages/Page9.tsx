@@ -11,8 +11,9 @@ import {
 import { BilingualText, formatPlaceholder, RuOnly } from '../../../components/common/BilingualText';
 import { FeedbackBanner, type FeedbackState } from '../../../components/common/FeedbackBanner';
 import { MultiSelectTask } from '../../../components/common/MultiSelectTask';
-import { TaskCard } from '../../../components/common/TaskCard';
 import { PageBanner } from '../../../components/common/PageBanner';
+import { ShuffledSelect } from '../../../components/common/ShuffledSelect';
+import { TaskCard } from '../../../components/common/TaskCard';
 
 export function Page9() {
   const { solvedTasks, onTaskSolved, onRecordMistake, onClearMistake, onShowToast } =
@@ -104,18 +105,13 @@ export function Page9() {
               a) Wie viel Pause steht Ihnen am Montag mindestens zu?
               <RuOnly className="font-normal text-slate-500"> (Сколько перерыва положено?)</RuOnly>
             </label>
-            <select
+            <ShuffledSelect
               value={arbA}
               onChange={(e) => setArbA(e.target.value)}
+              options={P9_ARBZG_A_OPTIONS}
+              placeholder={placeholder}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold"
-            >
-              <option value="">{placeholder}</option>
-              {P9_ARBZG_A_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.de}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div>
@@ -123,18 +119,13 @@ export function Page9() {
               b) Welche Form sollte/n die Pause/n haben?
               <RuOnly className="font-normal text-slate-500"> (Форма перерыва)</RuOnly>
             </label>
-            <select
+            <ShuffledSelect
               value={arbB}
               onChange={(e) => setArbB(e.target.value)}
+              options={P9_ARBZG_B_OPTIONS}
+              placeholder={placeholder}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold"
-            >
-              <option value="">{placeholder}</option>
-              {P9_ARBZG_B_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.de}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div>
@@ -142,18 +133,13 @@ export function Page9() {
               c) Ist der Übergang (10,5 Std.) ausreichend, um am Dienstag um 07:00 Uhr den Dienst anzutreten?
               <RuOnly className="font-normal text-slate-500"> (Достаточен ли отдых?)</RuOnly>
             </label>
-            <select
+            <ShuffledSelect
               value={arbC}
               onChange={(e) => setArbC(e.target.value)}
+              options={P9_ARBZG_C_OPTIONS}
+              placeholder={placeholder}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold"
-            >
-              <option value="">{placeholder}</option>
-              {P9_ARBZG_C_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.de}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         </div>
 

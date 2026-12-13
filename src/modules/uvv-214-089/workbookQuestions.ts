@@ -311,12 +311,13 @@ export const P3_JA_NEIN: JaNeinQuestion[] = [
   {
     id: 'p3_jn_1',
     de: 'Den Notruf zu wählen gilt bereits als Erste Hilfe leisten.',
-    ru: 'Набрать номер экстренной службы уже считается оказанием первой помощи.',
+    ru: 'Набрать номер экстренной службы уже входит в понятие оказания первой помощи.',
     ans: 'ja',
     isBetriebsgefahr: false,
-    expDe: 'Richtig (JA)! Das Absetzen des Notrufs und Absichern gehören zur Ersten Hilfe.',
+    expDe:
+      'Richtig (JA)! Das Absetzen des Notrufs und Absichern gehören bereits zur Ersten Hilfe (und werden bei Bedarf durch weitere zumutbare Maßnahmen ergänzt).',
     expRu:
-      'Верно (JA)! Своевременный вызов экстренных служб (Notruf) и ограждение места уже являются обязательной частью первой помощи.',
+      'Верно (JA)! Своевременный вызов экстренных служб (Notruf) и ограждение места уже входят в состав оказания первой помощи (при необходимости и возможности дополняются дальнейшими посильными мерами).',
   },
   {
     id: 'p3_jn_2',
