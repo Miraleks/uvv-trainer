@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import type { LocalizedMessage } from '../../lib/firebaseErrors';
@@ -86,14 +86,34 @@ export function AccountModal({
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<LocalizedMessage | null>(null);
   const [formNotice, setFormNotice] = useState<LocalizedMessage | null>(null);
+  const prevUserRef = useRef(user);
 
   useEffect(() => {
     if (isOpen) {
       setActiveTab(initialTab);
       setFormError(null);
       setFormNotice(null);
+    } else {
+      setPassword('');
+      setConfirmPassword('');
+      setFormError(null);
+      setFormNotice(null);
     }
   }, [initialTab, isOpen]);
+
+  // Automatically close the modal when transitioning from unauthenticated -> authenticated
+  useEffect(() => {
+    const wasSignedOut = prevUserRef.current === null;
+    prevUserRef.current = user;
+
+    if (isOpen && wasSignedOut && user) {
+      setPassword('');
+      setConfirmPassword('');
+      setFormError(null);
+      setFormNotice(null);
+      onClose();
+    }
+  }, [isOpen, onClose, user]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -231,11 +251,14 @@ export function AccountModal({
     if (result.ok) {
       setPassword('');
       setConfirmPassword('');
+      setFormError(null);
+      setFormNotice(null);
       onShowToast(
         authMode === 'register' ? 'Konto erstellt & synchronisiert' : 'Erfolgreich angemeldet',
         authMode === 'register' ? 'Аккаунт создан и синхронизирован' : 'Вход выполнен успешно',
         '☁️'
       );
+      onClose();
     } else if (result.error) {
       setFormError(result.error);
     }
@@ -252,11 +275,6 @@ export function AccountModal({
     } else if (result.error) {
       setFormError(result.error);
     }
-  };
-
-  const handleManualSync = async () => {
-    await onSyncNow();
-    onShowToast('Synchronisation abgeschlossen', 'Синхронизация завершена', '☁️');
   };
 
   const handleJumpToPage = (moduleId: string, pageNum: number) => {
@@ -771,17 +789,12 @@ export function AccountModal({
                   <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-12 h-12 rounded-2xl bg-slate-900 text-amber-400 font-extrabold text-lg flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 font-extrabold text-lg flex items-center justify-center shrink-0">
                           {userInitial}
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
-                            {user.email}
-                          </p>
-                          <p className="text-xs text-slate-500 font-mono truncate">
-                            UID: {user.uid}
-                          </p>
-                        </div>
+                        <p className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+                          {user.email}
+                        </p>
                       </div>
 
                       <span
@@ -792,8 +805,8 @@ export function AccountModal({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <div className="p-3 rounded-xl bg-white border border-slate-200">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex-1 p-3.5 rounded-xl bg-white border border-slate-200 text-xs">
                         <span className="text-slate-500 font-semibold block">
                           <BilingualText de="Letzte Synchronisation" ru="Последняя синхронизация" />
                         </span>
@@ -801,14 +814,15 @@ export function AccountModal({
                           {lastSyncedAt ? formatDateTime(lastSyncedAt) : '—'}
                         </strong>
                       </div>
-                      <div className="p-3 rounded-xl bg-white border border-slate-200">
-                        <span className="text-slate-500 font-semibold block">
-                          <BilingualText de="Speicherort" ru="Хранилище" />
-                        </span>
-                        <strong className="text-slate-900 text-sm mt-0.5 block">
-                          Cloud Firestore + Local Cache
-                        </strong>
-                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleSignOut}
+                        disabled={submitting}
+                        className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed shrink-0"
+                      >
+                        <BilingualText de="Abmelden" ru="Выйти из аккаунта" />
+                      </button>
                     </div>
 
                     {syncError && (
@@ -819,26 +833,6 @@ export function AccountModal({
                         </RuOnly>
                       </div>
                     )}
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={handleManualSync}
-                        disabled={syncStatus === 'syncing' || submitting}
-                        className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm shadow-xs transition disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
-                      >
-                        🔄 <BilingualText de="Jetzt synchronisieren" ru="Синхронизировать сейчас" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleSignOut}
-                        disabled={submitting}
-                        className="px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
-                      >
-                        <BilingualText de="Abmelden" ru="Выйти из аккаунта" />
-                      </button>
-                    </div>
                   </div>
 
                   {formError && (
